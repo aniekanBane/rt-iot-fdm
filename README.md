@@ -13,8 +13,8 @@ An 3-tier IoT fall-detection prototype (*not* a certified medical or emergency a
 | Stage | Scope | Status |
 | :--- | :--- | :--- |
 | **Stage 1** | Edge hardware bring-up (`i2c_scanner`), MPU6050 calibration, 128×64 OLED UI, 50 Hz CSV logging & Python plotting | **Completed** |
-| **Stage 2** | Authenticated Eclipse Mosquitto MQTT broker (**Docker** interim setup → **Raspberry Pi 4/5** migration when available) | **Next** |
-| **Stage 3** | Topic/JSON schema spec, ESP32-S3 Wi-Fi & non-blocking MQTT client (`QoS 0` telemetry, `QoS 1` events, LWT status) | Planned |
+| **Stage 2** | Authenticated Eclipse Mosquitto MQTT broker (**Docker** interim setup → **Raspberry Pi 4/5** migration when available) | **Completed** |
+| **Stage 3** | Topic/JSON schema spec, ESP32-S3 Wi-Fi & non-blocking MQTT client (`QoS 0` telemetry, `QoS 1` events, LWT status) | **Next** |
 | **Stage 4** | Edge temporal 4-state fall-detection state machine (`NORMAL → CANDIDATE → VERIFY → ALERT`) + cooldown | Planned |
 | **Stage 5** | Decoupled Python MQTT ingestion worker (`paho-mqtt` 2.x), deduplicated SQLite/CSV storage, Streamlit/Plotly dashboard | Planned |
 | **Stage 6** | Controlled fixture trials (separate tuning & held-out evaluation sets), confusion matrix, latency & resilience tests, final report | Planned |
@@ -55,6 +55,12 @@ real-time-iot-fall-detection-and-monitoring/
 ├── .gitignore                      # Git ignore
 ├── .python-version                 # Python 3.11
 ├── README.md
+├── docker-compose.yml              # Stage 2 Eclipse Mosquitto broker (port 1883)
+├── broker/
+│   ├── config/
+│   │   └── mosquitto.conf          # Authenticated listener, persistence, stdout logging
+│   ├── entrypoint.sh               # Auto-generates /mosquitto/config/passwd from .env on init
+│   └── verify_broker.sh            # Stage 2 smoke tests (auth, pub/sub, persistence)
 ├── firmware/
 │   ├── i2c_scanner/
 │   │   └── i2c_scanner.ino         # Stage 1 I2C address + MPU6050 WHO_AM_I scanner
@@ -147,19 +153,50 @@ Capture and plot trials *(close Arduino IDE Serial Monitor before capturing)*:
 
 ---
 
-## Next Stage: Stage 2 — MQTT Broker (Docker Interim → Raspberry Pi Migration)
+## Stage 2: MQTT Broker (Docker Interim → Raspberry Pi Migration)
 
-Because a **Raspberry Pi 4/5 is not currently available**, Stage 2 will deploy an authenticated **Eclipse Mosquitto** broker via **Docker** on the development machine on the same local Wi-Fi LAN, then switch cleanly to the Raspberry Pi once hardware is available.
+Because a **Raspberry Pi 4/5** is not yet available, Stage 2 runs an authenticated **Eclipse Mosquitto** (`eclipse-mosquitto:2.1.4-alpine`) broker via **Docker** on the development machine on the same local Wi-Fi LAN, ready to migrate cleanly to a Raspberry Pi later.
 
-### Stage 2 Plan (Docker Now)
+### 1. Broker Configuration & Credentials
 
-- Add `broker/` with a `docker-compose.yml` (`eclipse-mosquitto:2`), sanitized `iot-lab.conf.template`, and setup/verification instructions:
-  - Listener on port `1883` (`0.0.0.0`) for trusted lab LAN use (ensure host firewall allows TCP `1883` from the ESP32-S3's subnet).
-  - Authentication enforced (`allow_anonymous false`) with separate `esp32_node` and `dashboard` accounts in a gitignored `passwd` file.
-  - Message/session persistence enabled (`persistence true`).
-- Run two-terminal smoke tests (`mosquitto_sub` / `mosquitto_pub`), verify anonymous connections are rejected, and verify broker restart recovery.
+- [`docker-compose.yml`](docker-compose.yml) exposes TCP `1883` and persists data/logs in Docker named volumes (`mosquitto-data`, `mosquitto-log`).
+- [`broker/config/mosquitto.conf`](broker/config/mosquitto.conf) configures:
+  - `listener 1883 0.0.0.0` (trusted lab LAN; ensure the host firewall allows TCP `1883` from the ESP32-S3 subnet)
+  - `allow_anonymous false` with `password_file /mosquitto/config/passwd`
+  - `persistence true` (`persistence_location /mosquitto/data/`)
+  - `connection_messages true` and timestamped `stdout` logging
 
-### Migration Plan When the Raspberry Pi Arrives
+Create a gitignored `.env` file with the `esp32_node` and `dashboard` credentials, then start the broker—[`broker/entrypoint.sh`](broker/entrypoint.sh) automatically generates `/mosquitto/config/passwd` on container startup before handing off to `/docker-entrypoint.sh`:
 
-- Keep the exact same Mosquitto configuration (`iot-lab.conf.template`), credential separation (`esp32_node` / `dashboard`), topic hierarchy, and JSON schema contract.
-- Install `mosquitto` and `mosquitto-clients` natively on Raspberry Pi OS (or run the same Docker setup on the Pi), copy over the configuration and generate `/etc/mosquitto/passwd`, reserve a stable LAN IP / hostname (e.g., `mqtt-pi.local`), and update only the broker host (`MQTT_HOST` / `secrets.h`) on the ESP32-S3 and Python worker—no protocol or application code changes required.
+```bash
+cat <<'EOF' > .env
+MQTT_HOST=localhost
+MQTT_PORT=1883
+MQTT_ESP32_USER=esp32_node
+MQTT_ESP32_PASS=<strong-esp32-password>
+MQTT_DASHBOARD_USER=dashboard
+MQTT_DASHBOARD_PASS=<strong-dashboard-password>
+EOF
+
+docker compose up -d
+```
+
+### 2. Verified Stage 2 Smoke Tests
+
+Run [`broker/verify_broker.sh`](broker/verify_broker.sh) to verify authentication, pub/sub, and restart persistence:
+
+```bash
+./broker/verify_broker.sh
+```
+
+**Verified checks:**
+
+- Anonymous `mosquitto_pub` rejected (`Connection Refused: not authorised`).
+- Invalid password rejected (`Connection Refused: not authorised`).
+- Authenticated `esp32_node` → `dashboard` pub/sub (`QoS 1`) succeeds over TCP `1883`.
+- Retained `QoS 1` message survives `docker compose restart mosquitto` (`Restored 1 base messages`, `Restored 1 retained messages`).
+
+### 3. Migration Plan When the Raspberry Pi Arrives
+
+- Keep the exact same Mosquitto configuration ([`broker/config/mosquitto.conf`](broker/config/mosquitto.conf)), credential separation (`esp32_node` / `dashboard`), topic hierarchy, and JSON schema contract.
+- Install `mosquitto` and `mosquitto-clients` natively on Raspberry Pi OS (or run the same Docker Compose stack on the Pi), copy over the configuration and generate `/etc/mosquitto/passwd`, reserve a stable LAN IP / hostname (e.g., `mqtt-pi.local`), and update only `MQTT_HOST` in `.env` / `secrets.h`—no protocol or application code changes required.
