@@ -14,8 +14,8 @@ An 3-tier IoT fall-detection prototype (*not* a certified medical or emergency a
 | :--- | :--- | :--- |
 | **Stage 1** | Edge hardware bring-up (`i2c_scanner`), MPU6050 calibration, 128×64 OLED UI, 50 Hz CSV logging & Python plotting | **Completed** |
 | **Stage 2** | Authenticated Eclipse Mosquitto MQTT broker (**Docker** interim setup → **Raspberry Pi 4/5** migration when available) | **Completed** |
-| **Stage 3** | Topic/JSON schema spec, ESP32-S3 Wi-Fi & non-blocking MQTT client (`QoS 0` telemetry, `QoS 1` events, LWT status) | **Next** |
-| **Stage 4** | Edge temporal 4-state fall-detection state machine (`NORMAL → CANDIDATE → VERIFY → ALERT`) + cooldown | Planned |
+| **Stage 3** | Topic/JSON schema spec, ESP32-S3 Wi-Fi & non-blocking MQTT client (`QoS 0` telemetry, `QoS 1` events, LWT status) | **Completed** |
+| **Stage 4** | Edge temporal 4-state fall-detection state machine (`NORMAL → CANDIDATE → VERIFY → ALERT`) + cooldown | **Next** |
 | **Stage 5** | Decoupled Python MQTT ingestion worker (`paho-mqtt` 2.x), deduplicated SQLite/CSV storage, Streamlit/Plotly dashboard | Planned |
 | **Stage 6** | Controlled fixture trials (separate tuning & held-out evaluation sets), confusion matrix, latency & resilience tests, final report | Planned |
 
@@ -65,15 +65,19 @@ real-time-iot-fall-detection-and-monitoring/
 │   ├── i2c_scanner/
 │   │   └── i2c_scanner.ino         # Stage 1 I2C address + MPU6050 WHO_AM_I scanner
 │   └── fall_monitor/
-│       ├── config.h                # Device ID, NeuroBoard S3 GPIO 4/5, timing & cal constants
-│       ├── fall_monitor.ino        # Non-blocking 50 Hz IMU sampler, 5 Hz OLED loop, CSV output
+│       ├── config.h                # Device ID, GPIO 4/5, timing, cal & MQTT constants
+│       ├── fall_monitor.ino        # 50 Hz IMU, 5 Hz OLED, 10 Hz MQTT telemetry & CSV
 │       ├── imu.h / imu.cpp         # +/-8g, +/-500dps, 21Hz DLPF, resting gravity-preserving cal
-│       └── oled.h / oled.cpp       # 128x64 SSD1306 UI (periphBegin=false to keep GPIO 4/5)
+│       ├── mqtt_client.h / .cpp    # Non-blocking Wi-Fi + MQTT (QoS 0/1, LWT, backoff)
+│       ├── oled.h / oled.cpp       # 128x64 SSD1306 UI (periphBegin=false to keep GPIO 4/5)
+│       └── secrets.h.example       # Template for gitignored secrets.h (Wi-Fi + MQTT)
 ├── experiments/
 │   ├── capture_and_plot_stage1.py  # Serial capture (dtr=True, rts=False), summary, 3-panel plot
 │   ├── requirements.txt            # pyserial, numpy, pandas, matplotlib
 │   └── stage1_data/                # Verified rest, tilt, and motion CSVs, summaries, and PNG plots
-└── specs/                          # Topic & JSON schema specifications (Stage 3)
+└── specs/
+    ├── bom.md                      # Hardware & software bill of materials
+    └── mqtt_schema.md              # Stage 3 MQTT topics, QoS policy & JSON schemas
 ```
 
 ---
