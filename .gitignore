@@ -1,0 +1,16 @@
+# Python virtual environment & bytecode
+.venv/
+__pycache__/
+*.pyc
+
+# macOS Finder metadata
+.DS_Store
+
+# Secrets & local credentials (never commit)
+firmware/fall_monitor/secrets.h
+.env
+
+# Local databases & build outputs
+*.db
+*.sqlite3
+build/

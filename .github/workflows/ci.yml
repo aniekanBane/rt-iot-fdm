@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+    branches: [ "main" ]
+    paths-ignore: [ "specs/**", "docs/**" ]
+  pull_request:
+    branches: [ "main", "dev" ]
+    paths-ignore: [ "specs/**", "docs/**" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  firmware-check:
+    name: ESP32-S3 Firmware Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Arduino CLI
+        uses: arduino/setup-arduino-cli@v2
+
+      - name: Cache Arduino cores and libraries
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.arduino15
+            ~/Arduino/libraries
+          key: ${{ runner.os }}-arduino-esp32-v1
+
+      - name: Install ESP32 core and libraries
+        run: |
+          arduino-cli config init --overwrite
+          arduino-cli config add board_manager.additional_urls \
+            https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          if ! arduino-cli core list | grep -q '^esp32:esp32'; then
+            arduino-cli core update-index
+            arduino-cli core install esp32:esp32
+          fi
+          arduino-cli lib install \
+            "Adafruit MPU6050" \
+            "Adafruit SSD1306" \
+            "ArduinoJson" \
+            "MQTT"
+
+      - name: Compile fall_monitor (NeuroBoard S3)
+        run: |
+          arduino-cli compile \
+            --fqbn esp32:esp32:esp32s3:CDCOnBoot=cdc \
+            --warnings all \
+            firmware/fall_monitor
+
+  python-check:
+    name: Python Syntax & Plot Smoke Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version-file: ".python-version"
+          cache: "pip"
+          cache-dependency-path: experiments/requirements.txt
+
+      - name: Install experiment dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r experiments/requirements.txt
+
+      - name: Syntax and CLI help check
+        run: |
+          python -m py_compile experiments/capture_and_plot_stage1.py
+          python experiments/capture_and_plot_stage1.py --help > /dev/null
+
+      - name: Smoke test CSV summary & plot generation
+        run: |
+          cat <<'EOF' > /tmp/ci_smoke.csv
+          # Stage 1 CI smoke test
+          uptime_ms,device_id,fw_version,ax_g,ay_g,az_g,a_mag_g,gx_dps,gy_dps,gz_dps,g_mag_dps
+          1000,node01,stage1-0.1.0,0.0010,-0.0010,1.0000,1.0000,0.01,-0.02,0.00,0.02
+          1020,node01,stage1-0.1.0,0.0005,-0.0005,1.0010,1.0010,0.02,-0.01,0.01,0.02
+          1040,node01,stage1-0.1.0,-0.0005,0.0008,0.9992,0.9992,-0.01,0.01,0.02,0.02
+          EOF
+          python experiments/capture_and_plot_stage1.py --input /tmp/ci_smoke.csv --label ci_smoke
+          test -s /tmp/ci_smoke_summary.txt
+          test -s /tmp/ci_smoke_plot.png

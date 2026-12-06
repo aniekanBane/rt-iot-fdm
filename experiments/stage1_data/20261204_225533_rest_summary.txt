@@ -1,0 +1,27 @@
+==================================================
+Stage 1 IMU Sensor Summary (rest)
+==================================================
+CSV file        : experiments/stage1_data/20261204_225533_rest.csv
+Device / FW     : node01 / stage1-0.1.0
+Samples         : 400 rows over 8.008 s
+Measured Rate   : 49.83 Hz
+dt_ms           : mean=20.07, median=20.00, min=2.0, max=48.0, p95=48.00
+a_mag_g         : mean=0.9987 g, std=0.0017 g, min=0.9938 g, max=1.0033 g
+|a_mag - 1.0 g| : 0.0013 g
+g_mag_dps       : mean=0.05 dps, std=0.02 dps, max=0.12 dps
+--------------------------------------------------
+Firmware Metadata / Calibration Header:
+# Recalibrating...
+# ========================================
+# Stage 1: NeuroBoard S3 Fall Monitor (Offline)
+# device_id=node01 | fw_version=stage1-0.1.0
+# i2c_sda=GPIO4 | i2c_scl=GPIO5 | i2c_clock_khz=400
+# accel_range=+/-8g | gyro_range=+/-500dps | dlpf=21Hz | target_hz=50
+# raw_rest_mean_g: ax=0.0356 ay=0.0019 az=1.2298 | raw_mag=1.2304
+# gyro_bias_dps: gx=-1.412 gy=3.115 gz=-0.186
+# gravity_axis=+Z | accel_calibrated=true
+# accel_bias_g: ax=0.0356 ay=0.0019 az=0.2298
+# verified_rest_a_mag_g: mean=0.9999 std=0.0018
+# Serial cmds: 'c'=recalibrate, 'p'=pause/resume CSV, 'h'=reprint header
+# ========================================
+==================================================
