@@ -1,0 +1,12 @@
+==================================================
+Stage 1 IMU Sensor Summary (tilt)
+==================================================
+CSV file        : experiments/stage1_data/20261204_225723_tilt.csv
+Device / FW     : node01 / stage1-0.1.0
+Samples         : 503 rows over 10.041 s
+Measured Rate   : 50.00 Hz
+dt_ms           : mean=20.00, median=20.00, min=2.0, max=42.0, p95=42.00
+a_mag_g         : mean=0.9980 g, std=0.0406 g, min=0.8377 g, max=1.1768 g
+|a_mag - 1.0 g| : 0.0020 g
+g_mag_dps       : mean=34.01 dps, std=23.67 dps, max=106.86 dps
+==================================================

@@ -1,0 +1,12 @@
+==================================================
+Stage 1 IMU Sensor Summary (motion)
+==================================================
+CSV file        : experiments/stage1_data/20261204_230000_motion.csv
+Device / FW     : node01 / stage1-0.1.0
+Samples         : 502 rows over 10.042 s
+Measured Rate   : 49.89 Hz
+dt_ms           : mean=20.04, median=20.00, min=2.0, max=42.0, p95=41.00
+a_mag_g         : mean=1.0320 g, std=0.3355 g, min=0.2670 g, max=3.2028 g
+|a_mag - 1.0 g| : 0.0320 g
+g_mag_dps       : mean=84.82 dps, std=74.34 dps, max=408.53 dps
+==================================================
