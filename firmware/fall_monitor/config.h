@@ -4,7 +4,8 @@
 
 // Device identification
 constexpr char DEVICE_ID[] = "node01";
-constexpr char FIRMWARE_VERSION[] = "stage1-0.1.0";
+constexpr char FIRMWARE_VERSION[] = "stage3-0.3.0";
+constexpr char ALGORITHM_VERSION[] = "stage3-none";
 
 // NeuroBoard S3 (ESP32-S3) I2C pins (onboard pull-ups on GPIO 4 & GPIO 5)
 constexpr int I2C_SDA_PIN = 4;
@@ -28,3 +29,13 @@ constexpr uint16_t CALIB_SAMPLES = 200;            // 200 * 10 ms = 2.0 s calibr
 constexpr uint16_t CALIB_SAMPLE_DELAY_MS = 10;
 constexpr uint16_t VERIFY_SAMPLES = 50;            // 50 * 10 ms = 0.5 s post-cal verification
 constexpr float CALIB_LEVEL_TOLERANCE_G = 0.25f;   // Max off-axis gravity component to consider level
+
+// MQTT & Wi-Fi non-blocking transport parameters (Stage 3)
+constexpr char MQTT_TOPIC_PREFIX[] = "fallmon";
+constexpr uint8_t MQTT_SCHEMA_VERSION = 1;
+constexpr uint32_t MQTT_TELEMETRY_PERIOD_MS = 100;   // 10 Hz telemetry (2-10 Hz target)
+constexpr int MQTT_KEEPALIVE_SEC = 15;               // Broker LWT triggers after ~1.5x keepalive
+constexpr int MQTT_SOCKET_TIMEOUT_MS = 1000;
+constexpr int MQTT_BUFFER_SIZE = 512;
+constexpr uint32_t MQTT_RECONNECT_MIN_MS = 2000;
+constexpr uint32_t MQTT_RECONNECT_MAX_MS = 30000;

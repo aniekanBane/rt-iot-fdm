@@ -3,19 +3,23 @@
 
 #include "config.h"
 #include "imu.h"
+#include "mqtt_client.h"
 #include "oled.h"
 
 namespace {
 
 ImuManager imu;
 OledDisplay oled;
+MqttManager mqtt;
 
 ImuSample latestSample{};
 bool hasLatestSample = false;
 bool streamingEnabled = true;
+bool bootEventSent = false;
 
 uint32_t lastSampleUs = 0;
 uint32_t lastOledMs = 0;
+uint32_t lastTelemetryMs = 0;
 uint32_t rateWindowStartMs = 0;
 uint32_t rateSampleCount = 0;
 float measuredHz = 0.0f;
@@ -87,6 +91,7 @@ void runCalibrationAndBanner() {
   // Reset timing windows after blocking calibration
   lastSampleUs = micros();
   lastOledMs = millis();
+  lastTelemetryMs = lastOledMs;
   rateWindowStartMs = lastOledMs;
   rateSampleCount = 0;
 }
@@ -97,6 +102,7 @@ void handleSerialCommands() {
     if (ch == 'c' || ch == 'C') {
       Serial.println("# Recalibrating...");
       runCalibrationAndBanner();
+      mqtt.publishEvent("recalibrate", "NORMAL", 1.0f, 0.0f, 0.0f, "serial_cmd");
     } else if (ch == 'p' || ch == 'P') {
       streamingEnabled = !streamingEnabled;
       Serial.print("# CSV streaming ");
@@ -136,10 +142,16 @@ void setup() {
   }
 
   runCalibrationAndBanner();
+  mqtt.begin(DEVICE_ID, FIRMWARE_VERSION);
 }
 
 void loop() {
   handleSerialCommands();
+  mqtt.loop();
+
+  if (mqtt.consumeJustConnected() && !bootEventSent) {
+    bootEventSent = mqtt.publishEvent("boot", "NORMAL", 1.0f, 0.0f, 0.0f, "mqtt_connected");
+  }
 
   const uint32_t nowUs = micros();
   if (static_cast<uint32_t>(nowUs - lastSampleUs) >= IMU_SAMPLE_PERIOD_US) {
@@ -171,13 +183,21 @@ void loop() {
           sample.gx_dps,
           sample.gy_dps,
           sample.gz_dps,
-          sample.g_mag_dps);
+          sample.g_mag_dps
+        );
         Serial.println(csvRow);
       }
     }
   }
 
   const uint32_t nowMs = millis();
+  if (static_cast<uint32_t>(nowMs - lastTelemetryMs) >= MQTT_TELEMETRY_PERIOD_MS) {
+    lastTelemetryMs = nowMs;
+    if (hasLatestSample && mqtt.isConnected()) {
+      mqtt.publishTelemetry(latestSample, "NORMAL");
+    }
+  }
+
   const uint32_t rateElapsedMs = static_cast<uint32_t>(nowMs - rateWindowStartMs);
   if (rateElapsedMs >= 1000) {
     measuredHz = (static_cast<float>(rateSampleCount) * 1000.0f) / static_cast<float>(rateElapsedMs);
@@ -188,12 +208,14 @@ void loop() {
   if (static_cast<uint32_t>(nowMs - lastOledMs) >= OLED_REFRESH_PERIOD_MS) {
     lastOledMs = nowMs;
     if (hasLatestSample) {
-      oled.showStatus(DEVICE_ID,
-                      latestSample.a_mag_g,
-                      latestSample.g_mag_dps,
-                      SystemState::NORMAL,
-                      MqttStatus::OFFLINE,
-                      measuredHz);
+      oled.showStatus(
+        DEVICE_ID,
+        latestSample.a_mag_g,
+        latestSample.g_mag_dps,
+        SystemState::NORMAL,
+        mqtt.status(),
+        measuredHz
+      );
     }
   }
 }
