@@ -1,0 +1,23 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.1.4-alpine
+    container_name: fall-monitor-mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    environment:
+      MQTT_ESP32_USER: ${MQTT_ESP32_USER:-esp32_node}
+      MQTT_ESP32_PASS: ${MQTT_ESP32_PASS:?MQTT_ESP32_PASS not set}
+      MQTT_DASHBOARD_USER: ${MQTT_DASHBOARD_USER:-dashboard}
+      MQTT_DASHBOARD_PASS: ${MQTT_DASHBOARD_PASS:?MQTT_DASHBOARD_PASS not set }
+    entrypoint: [ "/bin/sh", "/entrypoint.sh" ]
+    command: [ "/usr/sbin/mosquitto", "-c", "/mosquitto/config/mosquitto.conf" ]
+    volumes:
+      - ./broker/config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./broker/entrypoint.sh:/entrypoint.sh:ro
+      - mosquitto-data:/mosquitto/data
+      - mosquitto-log:/mosquitto/log
+
+volumes:
+  mosquitto-data:
+  mosquitto-log:
