@@ -91,3 +91,35 @@ jobs:
           python experiments/capture_and_plot_stage1.py --input /tmp/ci_smoke.csv --label ci_smoke
           test -s /tmp/ci_smoke_summary.txt
           test -s /tmp/ci_smoke_plot.png
+
+  broker-check:
+    name: Mosquitto Broker Config & Smoke Test
+    runs-on: ubuntu-latest
+    env:
+      MQTT_ESP32_USER: esp32_node
+      MQTT_ESP32_PASS: ci_esp32_pass_123
+      MQTT_DASHBOARD_USER: dashboard
+      MQTT_DASHBOARD_PASS: ci_dash_pass_123
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Validate Compose and shell script syntax
+        run: |
+          docker compose config --quiet
+          bash -n broker/verify_broker.sh
+          sh -n broker/entrypoint.sh
+
+      - name: Start Mosquitto broker
+        run: |
+          docker compose up -d
+          sleep 2
+          docker compose ps
+
+      - name: Run Stage 2 broker verification
+        run: ./broker/verify_broker.sh
+
+      - name: Tear down broker
+        if: always()
+        run: docker compose down -v || true
