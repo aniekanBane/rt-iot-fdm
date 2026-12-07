@@ -4,20 +4,6 @@
 
 namespace {
 
-const char* stateToLabel(SystemState state) {
-  switch (state) {
-    case SystemState::NORMAL:
-      return "NORMAL";
-    case SystemState::CANDIDATE:
-      return "CANDIDATE";
-    case SystemState::VERIFY:
-      return "VERIFY";
-    case SystemState::POSSIBLE_FALL:
-      return "POSSIBLE FALL";
-  }
-  return "UNKNOWN";
-}
-
 const char* mqttToLabel(MqttStatus mqtt) {
   switch (mqtt) {
     case MqttStatus::OFFLINE:
@@ -100,15 +86,15 @@ void OledDisplay::showStatus(
   display_.print(line);
   display_.drawFastHLine(0, 10, OLED_WIDTH, SSD1306_WHITE);
 
-  if (state == SystemState::POSSIBLE_FALL) {
+  if (state == SystemState::ALERT) {
     snprintf(line, sizeof(line), "Peak:  %.2f g", peakAccelG);
     display_.setCursor(0, 14);
     display_.print(line);
 
     display_.fillRect(0, 26, OLED_WIDTH, 14, SSD1306_WHITE);
     display_.setTextColor(SSD1306_BLACK);
-    display_.setCursor(25, 29);
-    display_.print("POSSIBLE FALL");
+    display_.setCursor(34, 29);
+    display_.print("FALL ALERT");
     display_.setTextColor(SSD1306_WHITE);
 
     snprintf(line, sizeof(line), "Gyro:  %.1f dps", gyroMagDps);
