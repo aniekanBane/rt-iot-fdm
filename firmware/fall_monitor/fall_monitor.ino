@@ -2,6 +2,7 @@
 #include <stdio.h>
 
 #include "config.h"
+#include "fall_detector.h"
 #include "imu.h"
 #include "mqtt_client.h"
 #include "oled.h"
@@ -11,6 +12,7 @@ namespace {
 ImuManager imu;
 OledDisplay oled;
 MqttManager mqtt;
+FallDetector fallDetector;
 
 ImuSample latestSample{};
 bool hasLatestSample = false;
@@ -29,6 +31,36 @@ void printCsvHeader() {
       "uptime_ms,device_id,fw_version,ax_g,ay_g,az_g,a_mag_g,gx_dps,gy_dps,gz_dps,g_mag_dps");
 }
 
+void emitFallEvent(const FallEvent& ev) {
+  if (!ev.triggered) {
+    return;
+  }
+  const char* stateLabel = stateToLabel(ev.state);
+  Serial.print("# EVENT type=");
+  Serial.print(ev.type);
+  Serial.print(" state=");
+  Serial.print(stateLabel);
+  Serial.print(" accel_peak_g=");
+  Serial.print(ev.accelPeakG, 2);
+  Serial.print(" post_impact_motion_g=");
+  Serial.print(ev.postImpactMotionG, 3);
+  Serial.print(" gyro_peak_dps=");
+  Serial.print(ev.gyroPeakDps, 1);
+  if (ev.detail != nullptr) {
+    Serial.print(" detail=");
+    Serial.print(ev.detail);
+  }
+  Serial.println();
+
+  mqtt.publishEvent(
+      ev.type,
+      stateLabel,
+      ev.accelPeakG,
+      ev.postImpactMotionG,
+      ev.gyroPeakDps,
+      ev.detail);
+}
+
 void runCalibrationAndBanner() {
   oled.showMessage("FALL MONITOR", "Calibrating IMU...", "Keep flat & still");
 
@@ -36,7 +68,7 @@ void runCalibrationAndBanner() {
 
   Serial.println();
   Serial.println("# ========================================");
-  Serial.println("# Stage 1: NeuroBoard S3 Fall Monitor (Offline)");
+  Serial.println("# NeuroBoard S3 Fall Monitor (Stage 4 Temporal FSM)");
   Serial.print("# device_id=");
   Serial.print(DEVICE_ID);
   Serial.print(" | fw_version=");
@@ -83,10 +115,11 @@ void runCalibrationAndBanner() {
   Serial.print(" std=");
   Serial.println(cal.cal_rest_mag_std_g, 4);
 
-  Serial.println("# Serial cmds: 'c'=recalibrate, 'p'=pause/resume CSV, 'h'=reprint header");
+  Serial.println("# Serial cmds: 'c'=recalibrate, 'r'=reset alert, 'p'=pause/resume CSV, 'h'=reprint header");
   Serial.println("# ========================================");
 
   printCsvHeader();
+  fallDetector.reset();
 
   // Reset timing windows after blocking calibration
   lastSampleUs = micros();
@@ -103,6 +136,13 @@ void handleSerialCommands() {
       Serial.println("# Recalibrating...");
       runCalibrationAndBanner();
       mqtt.publishEvent("recalibrate", "NORMAL", 1.0f, 0.0f, 0.0f, "serial_cmd");
+    } else if (ch == 'r' || ch == 'R') {
+      const FallEvent ev = fallDetector.clearAlert("manual_reset");
+      if (ev.triggered) {
+        emitFallEvent(ev);
+      } else {
+        Serial.println("# State already NORMAL");
+      }
     } else if (ch == 'p' || ch == 'P') {
       streamingEnabled = !streamingEnabled;
       Serial.print("# CSV streaming ");
@@ -167,6 +207,11 @@ void loop() {
       hasLatestSample = true;
       ++rateSampleCount;
 
+      const FallEvent ev = fallDetector.update(sample);
+      if (ev.triggered) {
+        emitFallEvent(ev);
+      }
+
       if (streamingEnabled) {
         char csvRow[160];
         snprintf(
@@ -194,7 +239,7 @@ void loop() {
   if (static_cast<uint32_t>(nowMs - lastTelemetryMs) >= MQTT_TELEMETRY_PERIOD_MS) {
     lastTelemetryMs = nowMs;
     if (hasLatestSample && mqtt.isConnected()) {
-      mqtt.publishTelemetry(latestSample, "NORMAL");
+      mqtt.publishTelemetry(latestSample, stateToLabel(fallDetector.state()));
     }
   }
 
@@ -212,9 +257,10 @@ void loop() {
         DEVICE_ID,
         latestSample.a_mag_g,
         latestSample.g_mag_dps,
-        SystemState::NORMAL,
+        fallDetector.state(),
         mqtt.status(),
-        measuredHz
+        measuredHz,
+        fallDetector.accelPeakG()
       );
     }
   }

@@ -6,19 +6,8 @@
 #include <Wire.h>
 
 #include "config.h"
-
-enum class SystemState {
-  NORMAL,
-  CANDIDATE,
-  VERIFY,
-  POSSIBLE_FALL
-};
-
-enum class MqttStatus {
-  OFFLINE,
-  PENDING,
-  CONNECTED
-};
+#include "fall_detector.h"
+#include "mqtt_client.h"
 
 class OledDisplay {
  public:

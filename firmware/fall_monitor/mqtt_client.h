@@ -6,7 +6,12 @@
 
 #include "config.h"
 #include "imu.h"
-#include "oled.h"
+
+enum class MqttStatus {
+  OFFLINE,
+  PENDING,
+  CONNECTED
+};
 
 class MqttManager {
  public:
