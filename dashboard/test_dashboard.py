@@ -132,7 +132,7 @@ def test_storage_deduplication_and_status_coalesce(tmp_path: Path) -> None:
             )
             == "event"
         )
-        # Duplicate QoS 1 delivery must be deduplicated
+        # Duplicate QoS 1 delivery (same event_id & device_uptime_ms) must be deduplicated
         assert (
             process_message(
                 storage,
@@ -144,6 +144,20 @@ def test_storage_deduplication_and_status_coalesce(tmp_path: Path) -> None:
         )
         assert stats.events_deduplicated == 1
         assert len(storage.get_recent_events("node01")) == 1
+
+        # Same event_id after a device reboot (different device_uptime_ms) must be stored
+        reboot_ev = _sample_event(seq=1)
+        reboot_ev["device_uptime_ms"] = 1200
+        assert (
+            process_message(
+                storage,
+                "fallmon/node01/event",
+                json.dumps(reboot_ev),
+                stats=stats,
+            )
+            == "event"
+        )
+        assert len(storage.get_recent_events("node01")) == 2
 
         # Online then LWT offline preserves fw_version & ip
         process_message(

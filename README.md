@@ -3,7 +3,7 @@
 An 3-tier IoT fall-detection prototype (*not* a certified medical or emergency alert device) with separated responsibilities across edge sensing, MQTT routing, and ingestion/visualization:
 
 1. **Edge Node (ECE NeuroBoard S3 / ESP32-S3 + MPU6050 + SSD1306 OLED):** Samples 6-axis IMU motion over I²C, calibrates resting offsets, renders live local status on the OLED (even offline), runs fall-detection logic, and acts strictly as an **MQTT publisher/client**.
-2. **MQTT Broker (Eclipse Mosquitto):** Authenticates clients, enforces session/persistence rules, and routes telemetry, events, and LWT status over the local LAN (TCP `1883`; starting on **Docker** until a **Raspberry Pi 4/5** is available).
+2. **MQTT Broker (Eclipse Mosquitto):** Authenticates clients, enforces session/persistence rules, and routes telemetry, events, and LWT status over the local LAN (TCP `1883`; starting on **Docker** until a **Raspberry Pi 4/5** is available) or experimental **esp32 PicoMQTT**.
 3. **Monitoring Station (Python Ingestion Worker + Storage + Dashboard):** Subscribes to MQTT topics, validates and deduplicates JSON payloads, persists history, and renders live charts and event timelines.
 
 ---
@@ -72,6 +72,9 @@ real-time-iot-fall-detection-and-monitoring/
 │   ├── storage.py                  # Thread-safe SQLite WAL persistence & QoS 1 deduplication
 │   └── test_dashboard.py           # Unit tests for validation, deduplication & LWT coalescing
 ├── firmware/
+│   ├── esp32_broker/               # (Optional) Experimental ESP32-S3 PicoMQTT broker (SoftAP/STA)
+│   │   ├── esp32_broker.ino        # Portable RAM-only broker on port 1883 (auth: esp32_node/dashboard)
+│   │   └── secrets.h.example       # Template for secrets.h (SoftAP/STA + MQTT)
 │   ├── i2c_scanner/
 │   │   └── i2c_scanner.ino         # I2C address + MPU6050 WHO_AM_I scanner
 │   └── fall_monitor/
@@ -81,7 +84,7 @@ real-time-iot-fall-detection-and-monitoring/
 │       ├── imu.h / imu.cpp         # +/-8g, +/-500dps, 21Hz DLPF, resting gravity-preserving cal
 │       ├── mqtt_client.h / .cpp    # Non-blocking Wi-Fi + MQTT (QoS 0/1, LWT, backoff)
 │       ├── oled.h / oled.cpp       # 128x64 SSD1306 UI (periphBegin=false to keep GPIO 4/5)
-│       └── secrets.h.example       # Template for gitignored secrets.h (Wi-Fi + MQTT)
+│       └── secrets.h.example       # Template for secrets.h (Wi-Fi + MQTT)
 ├── experiments/
 │   ├── capture_and_plot_stage1.py  # Serial capture (dtr=True, rts=False), summary, 3-panel plot
 │   ├── requirements.txt            # pyserial, numpy, pandas, matplotlib
@@ -99,14 +102,16 @@ real-time-iot-fall-detection-and-monitoring/
 
 Verify wiring first with `i2c_scanner`, then flash `fall_monitor` (or open either `.ino` in Arduino IDE with the settings above):
 
+replace `<com-port>` with the device serial port
+
 ```bash
 # Compile & upload I2C scanner
-arduino-cli compile --upload -p /dev/cu.usbmodem101 \
+arduino-cli compile --upload -p <com-port> \
   --fqbn esp32:esp32:esp32s3:CDCOnBoot=cdc --warnings all \
   firmware/i2c_scanner
 
 # Compile & upload Stage 1 offline monitor
-arduino-cli compile --upload -p /dev/cu.usbmodem101 \
+arduino-cli compile --upload -p <com-port> \
   --fqbn esp32:esp32:esp32s3:CDCOnBoot=cdc --warnings all \
   firmware/fall_monitor
 ```
@@ -165,6 +170,7 @@ Capture and plot trials *(close Arduino IDE Serial Monitor before capturing)*:
 
 - **`firmware-check`:** Cross-compiles `firmware/fall_monitor` for `esp32:esp32:esp32s3:CDCOnBoot=cdc` with `--warnings all` (no physical board needed).
 - **`python-check`:** Installs `experiments/requirements.txt`, checks syntax/`--help`, and runs `capture_and_plot_stage1.py --input` against a synthetic CSV to verify summary + PNG generation.
+- **`broker-check`:** Validates `docker-compose.yml` and broker shell scripts, starts Mosquitto with ephemeral CI credentials, and runs [`broker/verify_broker.sh`](broker/verify_broker.sh).
 - **`dashboard-check`:** Installs `dashboard/requirements.txt`, checks `dashboard/app.py` syntax and worker/simulator `--help`, and runs `pytest -v dashboard/test_dashboard.py`.
 
 ---
@@ -217,6 +223,21 @@ Run [`broker/verify_broker.sh`](broker/verify_broker.sh) to verify authenticatio
 - Keep the exact same Mosquitto configuration ([`broker/config/mosquitto.conf`](broker/config/mosquitto.conf)), credential separation (`esp32_node` / `dashboard`), topic hierarchy, and JSON schema contract.
 - Install `mosquitto` and `mosquitto-clients` natively on Raspberry Pi OS (or run the same Docker Compose stack on the Pi), copy over the configuration and generate `/etc/mosquitto/passwd`, reserve a stable LAN IP / hostname (e.g., `mqtt-pi.local`), and update only `MQTT_HOST` in `.env` / `secrets.h`—no protocol or application code changes required.
 
+### 4. Optional Experimental ESP32-S3 Broker (`firmware/esp32_broker`)
+
+> **Note:** Eclipse Mosquitto cannot run on an ESP32. Use [`firmware/esp32_broker`](firmware/esp32_broker/esp32_broker.ino) only for portable/offline field demos when neither Docker nor a Raspberry Pi is available.
+
+- **Library:** `PicoMQTT` (`1.3.0`, RAM-only retained/session state; no disk persistence).
+- **Setup:** Copy [`firmware/esp32_broker/secrets.h.example`](firmware/esp32_broker/secrets.h.example) to `firmware/esp32_broker/secrets.h`, set `BROKER_USE_SOFTAP` (`1` = standalone `FallMon-AP` at `192.168.4.1`, `0` = join `2.4 GHz` Wi-Fi as `mqtt-esp32.local`), and flash to a second ESP32-S3:
+
+  ```bash
+  arduino-cli compile --upload -p <com-port> \
+    --fqbn esp32:esp32:esp32s3:CDCOnBoot=cdc --warnings all \
+    firmware/esp32_broker
+  ```
+
+- **Connect clients:** Point `MQTT_HOST` in `firmware/fall_monitor/secrets.h` to `192.168.4.1` (SoftAP) or `mqtt-esp32.local` / the broker's STA IP, and run `python dashboard/ingest_worker.py --host <broker-ip>` without modifying any Python or node application code.
+
 ---
 
 ## Python Ingest Worker & Dashboard
@@ -252,6 +273,7 @@ python dashboard/simulate_node.py --duration 20 --trigger-fall-at 4
 ```bash
 pytest -v dashboard/test_dashboard.py
 ```
+
 ## Edge Temporal Fall-Detection State Machine
 
 Implemented in [`firmware/fall_monitor/fall_detector.h`](firmware/fall_monitor/fall_detector.h) and [`firmware/fall_monitor/fall_detector.cpp`](firmware/fall_monitor/fall_detector.cpp) (`algorithm_version: "stage4-fsm-v1"`, `fw_version: "stage4-0.4.0"`), running locally on every `50 Hz` IMU sample regardless of Wi-Fi/MQTT connectivity:

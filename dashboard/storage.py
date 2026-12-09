@@ -281,7 +281,7 @@ class Storage:
                     """
                     SELECT * FROM events
                     WHERE device_id = ?
-                    ORDER BY received_epoch DESC, seq DESC
+                    ORDER BY received_epoch DESC, id DESC
                     LIMIT ?
                     """,
                     (device_id, limit),
@@ -290,7 +290,7 @@ class Storage:
                 rows = self._conn.execute(
                     """
                     SELECT * FROM events
-                    ORDER BY received_epoch DESC, seq DESC
+                    ORDER BY received_epoch DESC, id DESC
                     LIMIT ?
                     """,
                     (limit,),

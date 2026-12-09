@@ -244,7 +244,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
 
 def main() -> int:
-    load_dotenv()
+    load_dotenv(override=True)
     args = build_arg_parser().parse_args()
     logging.basicConfig(
         level=logging.DEBUG if args.verbose else logging.INFO,
