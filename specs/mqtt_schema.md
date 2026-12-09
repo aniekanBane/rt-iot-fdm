@@ -1,6 +1,6 @@
 # MQTT Topic & JSON Payload Specification (`schema_version: 1`)
 
-Contract between the **ESP32-S3 Edge Node** (`firmware/fall_monitor`) and the **Python Ingestion / Dashboard** (Stage 5), routed through the **Eclipse Mosquitto** broker (Stage 2).
+Contract between the **ESP32-S3 Edge Node** (`firmware/fall_monitor`) and the **Python Ingestion / Dashboard**, routed through the **Eclipse Mosquitto** broker.
 
 ---
 
@@ -15,7 +15,7 @@ All topics are rooted under `fallmon/<device_id>/` (default `device_id = "node01
 | `fallmon/<device_id>/status` | `1` | `true` | On connect + LWT | Node → Broker | Retained device online/offline presence |
 
 > [!NOTE]
-> **Clock Limitation:** The ESP32-S3 does not maintain an NTP/RTC wall-clock in Stage 3. Payloads carry monotonic `device_uptime_ms`, and the Stage 5 Python ingestion worker records the authoritative `received_utc` timestamp on arrival.
+> **Clock Limitation:** The ESP32-S3 does not maintain an NTP/RTC wall-clock. Payloads carry monotonic `device_uptime_ms`, and the Python ingestion worker records the authoritative `received_utc` timestamp on arrival.
 
 ---
 
@@ -47,7 +47,7 @@ Published at `10 Hz` (`100 ms`) while connected to MQTT:
 
 ### 2.2 Event (`fallmon/<device_id>/event`, `QoS 1`, `retain=false`)
 
-Published on significant events (`boot`, `recalibrate`, and Stage 4 `fall_candidate`, `fall_detected`, `fall_cleared`). Because `QoS 1` guarantees **at-least-once** delivery, consumers must deduplicate by `event_id` (`"<device_id>-<seq>"`, zero-padded 6-digit sequence).
+Published on significant events (`boot`, `recalibrate`, and `fall_candidate`, `fall_detected`, `fall_cleared`). Because `QoS 1` guarantees **at-least-once** delivery, consumers must deduplicate by `event_id` (`"<device_id>-<seq>"`, zero-padded 6-digit sequence).
 
 ```json
 {
