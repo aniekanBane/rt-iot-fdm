@@ -66,4 +66,4 @@ Both I²C peripherals share a single bus on the NeuroBoard S3 (`GPIO 4` and `GPI
 - **3.3 V Logic Only:** Verify all breakout boards support `3.3 V` power and logic levels; never drive ESP32-S3 GPIOs with `5 V` signals.
 - **Common Ground:** Ensure `GND` is shared between the NeuroBoard S3, MPU6050, and SSD1306 OLED to prevent floating I²C references.
 - **Trusted Lab LAN:** Unencrypted MQTT on TCP port `1883` is restricted to a trusted, isolated local network.
-- **Prototype Disclaimer:** This is an educational prototype, not a certified medical or emergency alert device. All Stage 6 impact trials must use a repeatable padded fixture or dummy — **never test on people**.
+- **Prototype Disclaimer:** This is an educational prototype, not a certified medical or emergency alert device. All Stage 6 impact trials would use a repeatable padded fixture or dummy — **never test on people**.
