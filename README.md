@@ -16,12 +16,12 @@ An 3-tier IoT fall-detection prototype (*not* a certified medical or emergency a
 | **Stage 2** | Authenticated Eclipse Mosquitto MQTT broker (**Docker** interim setup → **Raspberry Pi 4/5** migration when available) | **Completed** |
 | **Stage 3** | Topic/JSON schema spec, ESP32-S3 Wi-Fi & non-blocking MQTT client (`QoS 0` telemetry, `QoS 1` events, LWT status) | **Completed** |
 | **Stage 4** | Edge temporal 4-state fall-detection state machine (`NORMAL → CANDIDATE → VERIFY → ALERT`) + cooldown | **Completed** |
-| **Stage 5** | Decoupled Python MQTT ingestion worker (`paho-mqtt` 2.x), deduplicated SQLite/CSV storage, Streamlit/Plotly dashboard | **In Progress** |
-| **Stage 6** | Controlled fixture trials (separate tuning & held-out evaluation sets), confusion matrix, latency & resilience tests, final report | Planned |
+| **Stage 5** | Decoupled Python MQTT ingestion worker (`paho-mqtt` 2.x), deduplicated SQLite/CSV storage, Streamlit/Plotly dashboard | **Completed** |
+| **Stage 6** | Controlled fixture trials (separate tuning & held-out evaluation sets), confusion matrix, latency & resilience tests, final report | Next |
 
 ---
 
-## Hardware & Wiring (Stage 1)
+## Hardware & Wiring
 
 ### Verified Edge Components
 
@@ -55,12 +55,22 @@ real-time-iot-fall-detection-and-monitoring/
 ├── .gitignore                      # Git ignore
 ├── .python-version                 # Python 3.11
 ├── README.md
-├── docker-compose.yml              # Eclipse Mosquitto broker (port 1883)
+├── docker-compose.yml              # Eclipse Mosquitto broker container (port 1883)
 ├── broker/
 │   ├── config/
 │   │   └── mosquitto.conf          # Authenticated listener, persistence, stdout logging
 │   ├── entrypoint.sh               # Auto-generates /mosquitto/config/passwd from .env on init
 │   └── verify_broker.sh            # Broker smoke tests (auth, pub/sub, persistence)
+├── dashboard/
+│   ├── data/
+│   │   └── schema.sql              # SQLite WAL schema (telemetry, events, device_status, worker_heartbeat)
+│   ├── app.py                      # Streamlit + Plotly live dashboard UI
+│   ├── ingest_worker.py            # Decoupled paho-mqtt 2.x ingestion worker -> SQLite WAL
+│   ├── requirements.txt            # paho-mqtt, streamlit, plotly, pandas, python-dotenv, pytest
+│   ├── schema.py                   # Topic parsing & schema_version=1 payload validation
+│   ├── simulate_node.py            # Optional ESP32-S3 MQTT simulator for UI/ingest testing
+│   ├── storage.py                  # Thread-safe SQLite WAL persistence & QoS 1 deduplication
+│   └── test_dashboard.py           # Unit tests for validation, deduplication & LWT coalescing
 ├── firmware/
 │   ├── i2c_scanner/
 │   │   └── i2c_scanner.ino         # I2C address + MPU6050 WHO_AM_I scanner
@@ -155,6 +165,7 @@ Capture and plot trials *(close Arduino IDE Serial Monitor before capturing)*:
 
 - **`firmware-check`:** Cross-compiles `firmware/fall_monitor` for `esp32:esp32:esp32s3:CDCOnBoot=cdc` with `--warnings all` (no physical board needed).
 - **`python-check`:** Installs `experiments/requirements.txt`, checks syntax/`--help`, and runs `capture_and_plot_stage1.py --input` against a synthetic CSV to verify summary + PNG generation.
+- **`dashboard-check`:** Installs `dashboard/requirements.txt`, checks `dashboard/app.py` syntax and worker/simulator `--help`, and runs `pytest -v dashboard/test_dashboard.py`.
 
 ---
 
@@ -171,18 +182,18 @@ Because a **Raspberry Pi 4/5** is not yet available, Stage 2 runs an authenticat
   - `persistence true` (`persistence_location /mosquitto/data/`)
   - `connection_messages true` and timestamped `stdout` logging
 
-Create a gitignored `.env` file with the `esp32_node` and `dashboard` credentials, then start the broker—[`broker/entrypoint.sh`](broker/entrypoint.sh) automatically generates `/mosquitto/config/passwd` on container startup before handing off to `/docker-entrypoint.sh`:
+Create a `.env` file with the `esp32_node` and `dashboard` credentials, then start the broker—[`broker/entrypoint.sh`](broker/entrypoint.sh) automatically generates `/mosquitto/config/passwd` on container startup before handing off to `/docker-entrypoint.sh`:
 
-```bash
-cat <<'EOF' > .env
+```txt
 MQTT_HOST=localhost
 MQTT_PORT=1883
 MQTT_ESP32_USER=esp32_node
 MQTT_ESP32_PASS=<strong-esp32-password>
 MQTT_DASHBOARD_USER=dashboard
 MQTT_DASHBOARD_PASS=<strong-dashboard-password>
-EOF
+```
 
+```bash
 docker compose up -d
 ```
 
@@ -208,6 +219,39 @@ Run [`broker/verify_broker.sh`](broker/verify_broker.sh) to verify authenticatio
 
 ---
 
+## Python Ingest Worker & Dashboard
+
+Decouples MQTT ingestion from visualization using **SQLite WAL mode** (`dashboard/data/fall_monitor.db`) so the background worker writes continuously while the Streamlit UI queries concurrently.
+
+### 1. Install Dependencies
+
+```bash
+uv pip install --python .venv/bin/python -r dashboard/requirements.txt
+```
+
+### 2. Run the Ingest Worker & Live UI
+
+Ensure the Mosquitto broker is running (`docker compose up -d`) and `.env` is configured, then start the worker and dashboard in separate terminals:
+
+```bash
+# Terminal 1: Decoupled MQTT ingest worker (reads MQTT_* from .env)
+python dashboard/ingest_worker.py
+
+# Terminal 2: Streamlit + Plotly live dashboard (http://localhost:8501)
+streamlit run dashboard/app.py
+```
+
+Optional node simulator (publishes `status`, `10 Hz` telemetry, and a simulated fall sequence if no ESP32-S3 is connected):
+
+```bash
+python dashboard/simulate_node.py --duration 20 --trigger-fall-at 4
+```
+
+### 3. Run Dashboard Unit Tests
+
+```bash
+pytest -v dashboard/test_dashboard.py
+```
 ## Edge Temporal Fall-Detection State Machine
 
 Implemented in [`firmware/fall_monitor/fall_detector.h`](firmware/fall_monitor/fall_detector.h) and [`firmware/fall_monitor/fall_detector.cpp`](firmware/fall_monitor/fall_detector.cpp) (`algorithm_version: "stage4-fsm-v1"`, `fw_version: "stage4-0.4.0"`), running locally on every `50 Hz` IMU sample regardless of Wi-Fi/MQTT connectivity:
