@@ -76,8 +76,8 @@ jobs:
 
       - name: Syntax and CLI help check
         run: |
-          python -m py_compile experiments/capture_and_plot_stage1.py
-          python experiments/capture_and_plot_stage1.py --help > /dev/null
+          python -m py_compile experiments/capture_and_plot_stage.py
+          python experiments/capture_and_plot_stage.py --help > /dev/null
 
       - name: Smoke test CSV summary & plot generation
         run: |
@@ -88,7 +88,7 @@ jobs:
           1020,node01,stage1-0.1.0,0.0005,-0.0005,1.0010,1.0010,0.02,-0.01,0.01,0.02
           1040,node01,stage1-0.1.0,-0.0005,0.0008,0.9992,0.9992,-0.01,0.01,0.02,0.02
           EOF
-          python experiments/capture_and_plot_stage1.py --input /tmp/ci_smoke.csv --label ci_smoke
+          python experiments/capture_and_plot_stage.py --input /tmp/ci_smoke.csv --label ci_smoke
           test -s /tmp/ci_smoke_summary.txt
           test -s /tmp/ci_smoke_plot.png
 
