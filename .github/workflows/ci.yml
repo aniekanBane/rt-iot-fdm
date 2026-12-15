@@ -76,7 +76,7 @@ jobs:
             firmware/fall_monitor
 
   python-check:
-    name: Python Syntax & Plot Smoke Test
+    name: Experiments & Evaluation Checks
     runs-on: ubuntu-latest
 
     steps:
@@ -97,8 +97,17 @@ jobs:
 
       - name: Syntax and CLI help check
         run: |
-          python -m py_compile experiments/capture_and_plot.py
+          python -m py_compile \
+            experiments/config.py \
+            experiments/capture_and_plot.py \
+            experiments/evaluate.py \
+            experiments/test_resilience.py
           python experiments/capture_and_plot.py --help > /dev/null
+          python experiments/evaluate.py --help > /dev/null
+          python experiments/test_resilience.py --help > /dev/null
+
+      - name: Run Stage 6 evaluation self-test
+        run: python experiments/evaluate.py --self-test
 
       - name: Smoke test CSV summary & plot generation
         run: |
