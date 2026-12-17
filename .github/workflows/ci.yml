@@ -44,6 +44,8 @@ jobs:
 
       - name: Set up Arduino CLI
         uses: arduino/setup-arduino-cli@v2
+        with:
+          version: 1.6.0
 
       - name: Cache Arduino cores and libraries
         uses: actions/cache@v6
