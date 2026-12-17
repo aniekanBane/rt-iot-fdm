@@ -1,0 +1,16 @@
+==================================================
+IMU Sensor Summary (tune_fall_lateral)
+==================================================
+CSV file        : experiments/data/tuning/20261217_154545_tune_fall_lateral.csv
+Device / FW     : node01 / stage4-0.4.0
+Samples         : 316 rows over 8.035 s
+Measured Rate   : 39.20 Hz
+dt_ms           : mean=25.51, median=20.00, min=2.0, max=963.0, p95=39.00
+a_mag_g         : mean=1.0005 g, std=0.2281 g, min=0.0922 g, max=4.2884 g
+|a_mag - 1.0 g| : 0.0005 g
+g_mag_dps       : mean=17.21 dps, std=74.83 dps, max=747.92 dps
+--------------------------------------------------
+Firmware Metadata / Calibration Header:
+# EVENT type=fall_candidate state=CANDIDATE accel_peak_g=4.29 post_impact_motion_g=0.000 gyro_peak_dps=747.9 detail=impact_threshold_exceeded
+# EVENT type=fall_detected state=ALERT accel_peak_g=4.29 post_impact_motion_g=0.003 gyro_peak_dps=747.9 detail=post_impact_inactivity_confirmed
+==================================================

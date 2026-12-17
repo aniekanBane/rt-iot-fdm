@@ -1,0 +1,29 @@
+==================================================
+IMU Sensor Summary (tune_rest)
+==================================================
+CSV file        : experiments/data/tuning/20261217_152743_tune_rest.csv
+Device / FW     : node01 / stage4-0.4.0
+Samples         : 2 rows over 2.151 s
+Measured Rate   : 0.46 Hz
+dt_ms           : mean=2151.00, median=2151.00, min=2151.0, max=2151.0, p95=2151.00
+a_mag_g         : mean=1.0030 g, std=0.0003 g, min=1.0028 g, max=1.0033 g
+|a_mag - 1.0 g| : 0.0030 g
+g_mag_dps       : mean=0.07 dps, std=0.01 dps, max=0.09 dps
+--------------------------------------------------
+Firmware Metadata / Calibration Header:
+# Recalibrating...
+# ========================================
+# NeuroBoard S3 Fall Monitor (Stage 4 Temporal FSM)
+# device_id=node01 | fw_version=stage4-0.4.0
+# i2c_sda=GPIO4 | i2c_scl=GPIO5 | i2c_clock_khz=400
+# accel_range=+/-8g | gyro_range=+/-500dps | dlpf=21Hz | target_hz=50
+# raw_rest_mean_g: ax=0.0466 ay=0.0030 az=1.2274 | raw_mag=1.2283
+# gyro_bias_dps: gx=-1.371 gy=3.185 gz=-0.126
+# gravity_axis=+Z | accel_calibrated=true
+# accel_bias_g: ax=0.0466 ay=0.0030 az=0.2274
+# verified_rest_a_mag_g: mean=0.9997 std=0.0019
+# Serial cmds: 'c'=recalibrate, 'r'=reset alert, 'p'=pause/resume CSV, 'h'=reprint header
+# ========================================
+# MQTT connected (ip=192.168.137.20, rssi=-35 dBm)
+# MQTT connected (ip=192.168.137.20, rssi=-37 dBm)
+==================================================

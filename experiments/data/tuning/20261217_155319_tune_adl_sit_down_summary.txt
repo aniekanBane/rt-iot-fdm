@@ -1,0 +1,18 @@
+==================================================
+IMU Sensor Summary (tune_adl_sit_down)
+==================================================
+CSV file        : experiments/data/tuning/20261217_155319_tune_adl_sit_down.csv
+Device / FW     : node01 / stage4-0.4.0
+Samples         : 4 rows over 6.453 s
+Measured Rate   : 0.46 Hz
+dt_ms           : mean=2151.00, median=2151.00, min=2150.0, max=2152.0, p95=2151.90
+a_mag_g         : mean=1.0000 g, std=0.0041 g, min=0.9949 g, max=1.0049 g
+|a_mag - 1.0 g| : 0.0000 g
+g_mag_dps       : mean=1.90 dps, std=2.29 dps, max=5.73 dps
+--------------------------------------------------
+Firmware Metadata / Calibration Header:
+# MQTT connected (ip=192.168.137.20, rssi=-30 dBm)
+# MQTT connected (ip=192.168.137.20, rssi=-38 dBm)
+# MQTT connected (ip=192.168.137.20, rssi=-38 dBm)
+# MQTT connected (ip=192.168.137.20, rssi=-38 dBm)
+==================================================

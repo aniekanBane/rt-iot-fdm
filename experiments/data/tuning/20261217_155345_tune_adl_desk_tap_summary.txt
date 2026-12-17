@@ -1,0 +1,18 @@
+==================================================
+IMU Sensor Summary (tune_adl_desk_tap)
+==================================================
+CSV file        : experiments/data/tuning/20261217_155345_tune_adl_desk_tap.csv
+Device / FW     : node01 / stage4-0.4.0
+Samples         : 4 rows over 6.451 s
+Measured Rate   : 0.47 Hz
+dt_ms           : mean=2150.33, median=2150.00, min=2150.0, max=2151.0, p95=2150.90
+a_mag_g         : mean=0.9966 g, std=0.0008 g, min=0.9957 g, max=0.9979 g
+|a_mag - 1.0 g| : 0.0034 g
+g_mag_dps       : mean=0.12 dps, std=0.09 dps, max=0.27 dps
+--------------------------------------------------
+Firmware Metadata / Calibration Header:
+# MQTT connected (ip=192.168.137.20, rssi=-48 dBm)
+# MQTT connected (ip=192.168.137.20, rssi=-35 dBm)
+# MQTT connected (ip=192.168.137.20, rssi=-38 dBm)
+# MQTT connected (ip=192.168.137.20, rssi=-35 dBm)
+==================================================

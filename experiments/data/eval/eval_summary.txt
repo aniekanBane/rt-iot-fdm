@@ -1,0 +1,22 @@
+======================================================
+Held-Out Evaluation Summary
+======================================================
+Total trials : 40 (Pos=20, Neg=20)
+TP=8  FP=0  FN=12  TN=20
+------------------------------------------------------
+Accuracy     : 70.00%
+Precision    : 100.00%
+Recall       : 40.00%
+Specificity  : 100.00%
+F1-Score     : 57.14%
+------------------------------------------------------
+Per-Scenario Breakdown:
+  adl_brisk_motion   total= 5  TP= 0 FP= 0 FN= 0 TN= 5  (candidates=0)
+  adl_desk_tap       total= 3  TP= 0 FP= 0 FN= 0 TN= 3  (candidates=0)
+  adl_pickup         total= 4  TP= 0 FP= 0 FN= 0 TN= 4  (candidates=0)
+  adl_sit_down       total= 5  TP= 0 FP= 0 FN= 0 TN= 5  (candidates=0)
+  adl_slow_tilt      total= 3  TP= 0 FP= 0 FN= 0 TN= 3  (candidates=0)
+  fall_backward      total= 7  TP= 3 FP= 0 FN= 4 TN= 0  (candidates=6)
+  fall_forward       total= 7  TP= 4 FP= 0 FN= 3 TN= 0  (candidates=6)
+  fall_lateral       total= 6  TP= 1 FP= 0 FN= 5 TN= 0  (candidates=2)
+======================================================

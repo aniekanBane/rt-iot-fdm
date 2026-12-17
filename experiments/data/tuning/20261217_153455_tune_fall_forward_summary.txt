@@ -1,0 +1,18 @@
+==================================================
+IMU Sensor Summary (tune_fall_forward)
+==================================================
+CSV file        : experiments/data/tuning/20261217_153455_tune_fall_forward.csv
+Device / FW     : node01 / stage4-0.4.0
+Samples         : 55 rows over 6.246 s
+Measured Rate   : 8.65 Hz
+dt_ms           : mean=115.67, median=20.00, min=8.0, max=3056.0, p95=32.00
+a_mag_g         : mean=1.0572 g, std=0.2689 g, min=0.9950 g, max=2.6382 g
+|a_mag - 1.0 g| : 0.0572 g
+g_mag_dps       : mean=11.43 dps, std=59.36 dps, max=417.55 dps
+--------------------------------------------------
+Firmware Metadata / Calibration Header:
+# EVENT type=fall_candidate state=CANDIDATE accel_peak_g=2.64 post_impact_motion_g=0.000 gyro_peak_dps=417.5 detail=impact_threshold_exceeded
+# MQTT connected (ip=192.168.137.20, rssi=-32 dBm)
+# MQTT connected (ip=192.168.137.20, rssi=-31 dBm)
+# EVENT type=fall_detected state=ALERT accel_peak_g=2.64 post_impact_motion_g=0.003 gyro_peak_dps=417.5 detail=post_impact_inactivity_confirmed
+==================================================

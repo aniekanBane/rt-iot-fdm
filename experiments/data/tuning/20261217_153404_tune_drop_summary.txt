@@ -1,0 +1,16 @@
+==================================================
+IMU Sensor Summary (tune_drop)
+==================================================
+CSV file        : experiments/data/tuning/20261217_153404_tune_drop.csv
+Device / FW     : node01 / stage4-0.4.0
+Samples         : 310 rows over 8.041 s
+Measured Rate   : 38.43 Hz
+dt_ms           : mean=26.02, median=20.00, min=2.0, max=962.0, p95=39.00
+a_mag_g         : mean=1.0067 g, std=0.4080 g, min=0.0905 g, max=7.9091 g
+|a_mag - 1.0 g| : 0.0067 g
+g_mag_dps       : mean=11.55 dps, std=63.99 dps, max=729.78 dps
+--------------------------------------------------
+Firmware Metadata / Calibration Header:
+# EVENT type=fall_candidate state=CANDIDATE accel_peak_g=7.91 post_impact_motion_g=0.000 gyro_peak_dps=729.8 detail=impact_threshold_exceeded
+# EVENT type=fall_detected state=ALERT accel_peak_g=7.91 post_impact_motion_g=0.005 gyro_peak_dps=729.8 detail=post_impact_inactivity_confirmed
+==================================================

@@ -222,7 +222,7 @@ def save_outputs(report: dict[str, Any], out_dir: Path) -> tuple[Path, Path, Pat
     m = report["metrics"]
     lines = [
         "=" * 54,
-        "Stage 6 Held-Out Evaluation Summary",
+        "Held-Out Evaluation Summary",
         "=" * 54,
         f"Total trials : {report['total_trials']} (Pos={report['positives']}, Neg={report['negatives']})",
         f"TP={cm['TP']}  FP={cm['FP']}  FN={cm['FN']}  TN={cm['TN']}",
@@ -257,7 +257,7 @@ def save_outputs(report: dict[str, Any], out_dir: Path) -> tuple[Path, Path, Pat
         yticks=[0, 1],
         xticklabels=["Pred: Non-Fall (0)", "Pred: Fall (1)"],
         yticklabels=["Actual: Non-Fall (0)", "Actual: Fall (1)"],
-        title=f"Stage 6 Confusion Matrix (F1={m['f1_score'] * 100:.1f}%, N={report['total_trials']})",
+        title=f"Confusion Matrix (F1={m['f1_score'] * 100:.1f}%, N={report['total_trials']})",
     )
     thresh = matrix.max() / 2.0 if matrix.max() > 0 else 0.5
     labels = [["TN", "FP"], ["FN", "TP"]]
@@ -325,47 +325,27 @@ def run_self_test() -> int:
         conn.commit()
         conn.close()
 
-        trials = [
-            {
-                "trial_id": "T1",
-                "label": 1,
-                "scenario": "fall_forward",
-                "start_epoch": 100.0,
-                "end_epoch": 108.0,
-                "notes": "",
-            },
-            {
-                "trial_id": "T2",
-                "label": 1,
-                "scenario": "fall_lateral",
-                "start_epoch": 110.0,
-                "end_epoch": 118.0,
-                "notes": "",
-            },
-            {
-                "trial_id": "T3",
-                "label": 0,
-                "scenario": "adl_sit_down",
-                "start_epoch": 120.0,
-                "end_epoch": 128.0,
-                "notes": "",
-            },
-            {
-                "trial_id": "T4",
-                "label": 0,
-                "scenario": "adl_brisk_motion",
-                "start_epoch": 130.0,
-                "end_epoch": 138.0,
-                "notes": "",
-            },
-        ]
+        manifest_path = tmp_dir / "eval_manifest.csv"
+        with manifest_path.open("w", newline="", encoding="utf-8") as fh:
+            writer = csv.writer(fh)
+            writer.writerow(
+                ["trial_id", "label", "scenario", "start_epoch", "end_epoch", "notes"]
+            )
+            writer.writerow(["T1", 1, "fall_forward", 100.0, 108.0, ""])
+            writer.writerow(["T2", 1, "fall_lateral", 110.0, 118.0, ""])
+            writer.writerow(["T3", 0, "adl_sit_down", 120.0, 128.0, ""])
+            writer.writerow(["T4", 0, "adl_brisk_motion", 130.0, 138.0, ""])
+
+        trials = load_manifest(manifest_path)
         report = evaluate_trials(trials, db_path)
         assert report["confusion_matrix"] == {"TP": 1, "FP": 1, "FN": 1, "TN": 1}, (
             report
         )
         assert report["metrics"]["f1_score"] == 0.5, report
-        save_outputs(report, tmp_dir / "out")
-        assert (tmp_dir / "out" / "confusion_matrix.png").is_file()
+        json_path, txt_path, png_path = save_outputs(report, tmp_dir / "out")
+        assert json_path.stat().st_size > 0
+        assert txt_path.stat().st_size > 0
+        assert png_path.stat().st_size > 0
     print("Self-test passed (TP=1, FP=1, FN=1, TN=1, F1=0.50).")
     return 0
 
@@ -437,9 +417,7 @@ def record_manifest_timestamps(manifest_path: Path) -> int:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        description="Stage 6 Confusion Matrix & Metrics Evaluator"
-    )
+    parser = argparse.ArgumentParser(description="Confusion Matrix & Metrics Evaluator")
     parser.add_argument(
         "--manifest",
         type=Path,

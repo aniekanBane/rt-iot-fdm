@@ -1,0 +1,7 @@
+# MQTT connected (ip=192.168.137.20, rssi=-36 dBm)
+# MQTT connected (ip=192.168.137.20, rssi=-38 dBm)
+# MQTT connected (ip=192.168.137.20, rssi=-30 dBm)
+uptime_ms,device_id,fw_version,ax_g,ay_g,az_g,a_mag_g,gx_dps,gy_dps,gz_dps,g_mag_dps
+262335,node01,stage4-0.4.0,0.1849,0.0249,0.9510,0.9691,0.13,-43.95,-1.82,43.98
+264486,node01,stage4-0.4.0,0.0890,-0.0432,1.0025,1.0074,0.62,33.15,-3.16,33.31
+266636,node01,stage4-0.4.0,0.0914,0.0005,0.9962,1.0004,-0.17,-6.75,-0.04,6.76
