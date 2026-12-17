@@ -13,8 +13,29 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Detect Changed Paths
+    runs-on: ubuntu-latest
+    outputs:
+      firmware: ${{ steps.filter.outputs.firmware }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Check modified paths
+        uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            firmware:
+              - 'firmware/**'
+              - '.github/workflows/ci.yml'
+
   firmware-check:
     name: ESP32-S3 Firmware Build
+    needs: changes
+    if: needs.changes.outputs.firmware == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
 
     steps:
@@ -23,6 +44,8 @@ jobs:
 
       - name: Set up Arduino CLI
         uses: arduino/setup-arduino-cli@v2
+        with:
+          version: 1.6.0
 
       - name: Cache Arduino cores and libraries
         uses: actions/cache@v6
@@ -30,22 +53,22 @@ jobs:
           path: |
             ~/.arduino15
             ~/Arduino/libraries
-          key: ${{ runner.os }}-arduino-esp32-v1
+          key: ${{ runner.os }}-arduino-esp32-4.0.0-v1
 
       - name: Install ESP32 core and libraries
         run: |
           arduino-cli config init --overwrite
           arduino-cli config add board_manager.additional_urls \
             https://espressif.github.io/arduino-esp32/package_esp32_index.json
-          if ! arduino-cli core list | grep -q '^esp32:esp32'; then
+          if ! arduino-cli core list | grep -q '^esp32:esp32[[:space:]]\+4\.0\.0'; then
             arduino-cli core update-index
-            arduino-cli core install esp32:esp32
+            arduino-cli core install esp32:esp32@4.0.0
           fi
           arduino-cli lib install \
-            "Adafruit MPU6050" \
-            "Adafruit SSD1306" \
-            "ArduinoJson" \
-            "MQTT"
+            "Adafruit MPU6050@2.2.9" \
+            "Adafruit SSD1306@2.5.18" \
+            "ArduinoJson@7.4.3" \
+            "MQTT@2.6.0"
 
       - name: Compile fall_monitor (NeuroBoard S3)
         run: |
@@ -55,7 +78,7 @@ jobs:
             firmware/fall_monitor
 
   python-check:
-    name: Python Syntax & Plot Smoke Test
+    name: Experiments & Evaluation Checks
     runs-on: ubuntu-latest
 
     steps:
@@ -76,8 +99,17 @@ jobs:
 
       - name: Syntax and CLI help check
         run: |
-          python -m py_compile experiments/capture_and_plot_stage1.py
-          python experiments/capture_and_plot_stage1.py --help > /dev/null
+          python -m py_compile \
+            experiments/config.py \
+            experiments/capture_and_plot.py \
+            experiments/evaluate.py \
+            experiments/test_resilience.py
+          python experiments/capture_and_plot.py --help > /dev/null
+          python experiments/evaluate.py --help > /dev/null
+          python experiments/test_resilience.py --help > /dev/null
+
+      - name: Run Stage 6 evaluation self-test
+        run: python experiments/evaluate.py --self-test
 
       - name: Smoke test CSV summary & plot generation
         run: |
@@ -88,7 +120,7 @@ jobs:
           1020,node01,stage1-0.1.0,0.0005,-0.0005,1.0010,1.0010,0.02,-0.01,0.01,0.02
           1040,node01,stage1-0.1.0,-0.0005,0.0008,0.9992,0.9992,-0.01,0.01,0.02,0.02
           EOF
-          python experiments/capture_and_plot_stage1.py --input /tmp/ci_smoke.csv --label ci_smoke
+          python experiments/capture_and_plot.py --input /tmp/ci_smoke.csv --label ci_smoke
           test -s /tmp/ci_smoke_summary.txt
           test -s /tmp/ci_smoke_plot.png
 
@@ -111,11 +143,20 @@ jobs:
           bash -n broker/verify_broker.sh
           sh -n broker/entrypoint.sh
 
-      - name: Start Mosquitto broker
+      - name: Start Mosquitto broker and wait for readiness
         run: |
           docker compose up -d
-          sleep 2
-          docker compose ps
+          for i in $(seq 1 30); do
+            if docker compose exec -T mosquitto mosquitto_pub -h 127.0.0.1 -p 1883 -u "$MQTT_ESP32_USER" -P "$MQTT_ESP32_PASS" -t "ci/ready" -m "ok" >/dev/null 2>&1; then
+              echo "Mosquitto ready after ${i}s"
+              docker compose ps
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "ERROR: Mosquitto did not become ready within 30s"
+          docker compose logs
+          exit 1
 
       - name: Run Stage 2 broker verification
         run: ./broker/verify_broker.sh

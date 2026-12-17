@@ -289,9 +289,17 @@ def main() -> None:
         events_df = pd.DataFrame(event_rows)
 
         # Top presence + state banner
+        telemetry_fresh = (
+            not df.empty
+            and (time.time() - float(df["received_epoch"].iloc[-1])) < 15.0
+        )
         presence = dev_info.get("status", "unknown").upper()
         if presence == "ONLINE":
             presence_badge = render_badge("● ONLINE", "#065F46", "#ECFDF5", "#10B981")
+        elif telemetry_fresh:
+            presence_badge = render_badge(
+                "● ONLINE (LIVE)", "#065F46", "#ECFDF5", "#10B981"
+            )
         elif presence == "OFFLINE":
             presence_badge = render_badge(
                 "○ OFFLINE (LWT)", "#991B1B", "#FEF2F2", "#EF4444"
@@ -305,13 +313,24 @@ def main() -> None:
         )
         state_badge = render_badge(f"STATE: {current_state}", fg_c, bg_c, border_c)
 
-        fw = dev_info.get("fw_version") or (
-            df["fw_version"].iloc[-1] if not df.empty else "—"
+        fw = (
+            str(df["fw_version"].iloc[-1])
+            if telemetry_fresh
+            else (
+                dev_info.get("fw_version")
+                or (df["fw_version"].iloc[-1] if not df.empty else "—")
+            )
         )
         ip = dev_info.get("ip") or "—"
-        rssi = dev_info.get("rssi_dbm")
-        if rssi is None and not df.empty:
-            rssi = int(df["rssi_dbm"].iloc[-1])
+        rssi = (
+            int(df["rssi_dbm"].iloc[-1])
+            if telemetry_fresh
+            else (
+                dev_info.get("rssi_dbm")
+                if dev_info.get("rssi_dbm") is not None
+                else (int(df["rssi_dbm"].iloc[-1]) if not df.empty else None)
+            )
+        )
         uptime_ms = (
             int(df["device_uptime_ms"].iloc[-1])
             if not df.empty

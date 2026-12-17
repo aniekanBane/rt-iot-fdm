@@ -41,7 +41,7 @@ constexpr uint32_t MQTT_RECONNECT_MIN_MS = 2000;
 constexpr uint32_t MQTT_RECONNECT_MAX_MS = 30000;
 
 // Stage 4 temporal 4-state fall-detection parameters (50 Hz / 20 ms sampling)
-constexpr float FALL_IMPACT_ACCEL_G = 2.50f;         // Impact spike threshold to enter CANDIDATE
+constexpr float FALL_IMPACT_ACCEL_G = 2.20f;         // Impact spike threshold to enter CANDIDATE
 constexpr uint32_t CANDIDATE_WINDOW_MS = 400;        // Impact ringing & peak capture window
 constexpr uint32_t VERIFY_WINDOW_MS = 1800;          // Post-impact inactivity verification window
 constexpr float VERIFY_MAX_ACCEL_DEV_G = 0.35f;      // Max |a_mag - 1g| allowed during VERIFY

@@ -1,0 +1,17 @@
+==================================================
+IMU Sensor Summary (tune_adl_tilt)
+==================================================
+CSV file        : experiments/data/tuning/20261217_155430_tune_adl_tilt.csv
+Device / FW     : node01 / stage4-0.4.0
+Samples         : 3 rows over 4.301 s
+Measured Rate   : 0.47 Hz
+dt_ms           : mean=2150.50, median=2150.50, min=2150.0, max=2151.0, p95=2150.95
+a_mag_g         : mean=0.9923 g, std=0.0167 g, min=0.9691 g, max=1.0074 g
+|a_mag - 1.0 g| : 0.0077 g
+g_mag_dps       : mean=28.02 dps, std=15.65 dps, max=43.98 dps
+--------------------------------------------------
+Firmware Metadata / Calibration Header:
+# MQTT connected (ip=192.168.137.20, rssi=-36 dBm)
+# MQTT connected (ip=192.168.137.20, rssi=-38 dBm)
+# MQTT connected (ip=192.168.137.20, rssi=-30 dBm)
+==================================================

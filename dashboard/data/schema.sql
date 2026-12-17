@@ -21,7 +21,8 @@ CREATE TABLE IF NOT EXISTS telemetry (
 );
 
 CREATE TABLE IF NOT EXISTS events (
-    event_id TEXT PRIMARY KEY,
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    event_id TEXT NOT NULL,
     received_utc TEXT NOT NULL,
     received_epoch REAL NOT NULL,
     device_id TEXT NOT NULL,
@@ -33,7 +34,8 @@ CREATE TABLE IF NOT EXISTS events (
     post_impact_motion_g REAL NOT NULL,
     gyro_peak_dps REAL NOT NULL,
     algorithm_version TEXT NOT NULL,
-    detail TEXT NOT NULL
+    detail TEXT NOT NULL,
+    UNIQUE(event_id, device_uptime_ms)
 );
 
 CREATE TABLE IF NOT EXISTS device_status (

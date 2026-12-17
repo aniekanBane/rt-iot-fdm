@@ -8,7 +8,7 @@ __pycache__/
 .DS_Store
 
 # Secrets & local credentials (never commit)
-firmware/fall_monitor/secrets.h
+firmware/**/secrets.h
 broker/config/passwd
 .env
 

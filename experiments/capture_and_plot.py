@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-"""Stage 1 IMU capture, summary, and plotting script for NeuroBoard S3."""
+"""IMU capture, summary, and plotting script for NeuroBoard S3."""
 
 from __future__ import annotations
 
@@ -62,7 +62,7 @@ def capture_serial_csv(
     recalibrate: bool,
     out_csv: Path,
 ) -> Path:
-    """Capture Stage 1 IMU CSV rows (and optional calibration header) over serial."""
+    """Capture IMU CSV rows (and optional calibration header) over serial."""
     metadata_lines: list[str] = []
     valid_rows: list[str] = []
 
@@ -163,7 +163,7 @@ def extract_metadata_lines(csv_path: Path) -> list[str]:
 
 
 def build_summary_and_plot(csv_path: Path, label: str) -> tuple[Path, Path]:
-    """Compute Stage 1 statistics, save summary text, and render a 3-panel PNG plot."""
+    """Compute statistics, save summary text, and render a 3-panel PNG plot."""
     df = pd.read_csv(csv_path, comment="#")
     if len(df) < 2:
         raise ValueError(
@@ -202,7 +202,7 @@ def build_summary_and_plot(csv_path: Path, label: str) -> tuple[Path, Path]:
 
     summary_lines = [
         "==================================================",
-        f"Stage 1 IMU Sensor Summary ({label})",
+        f"IMU Sensor Summary ({label})",
         "==================================================",
         f"CSV file        : {csv_path}",
         f"Device / FW     : {device_id} / {fw_version}",
@@ -234,7 +234,7 @@ def build_summary_and_plot(csv_path: Path, label: str) -> tuple[Path, Path]:
     # 3-panel 150-DPI figure
     fig, axes = plt.subplots(3, 1, figsize=(11, 8.5), sharex=True)
     fig.suptitle(
-        f"Stage 1 IMU Recording — {device_id} ({fw_version}) | Trial: {label}",
+        f"IMU Recording — {device_id} ({fw_version}) | Trial: {label}",
         fontsize=12,
         fontweight="bold",
     )
@@ -316,7 +316,7 @@ def build_summary_and_plot(csv_path: Path, label: str) -> tuple[Path, Path]:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Capture Stage 1 ESP32 IMU CSV over serial and generate summary + plots."
+        description="Capture ESP32 IMU CSV over serial and generate summary + plots."
     )
     parser.add_argument(
         "--label",
@@ -347,15 +347,18 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--out-dir",
-        default="experiments/stage1_data",
-        help="Output directory for CSV, summary, and PNG plot. Default: experiments/stage1_data",
+        help="Output directory for CSV, summary, and PNG plot.",
     )
     parser.add_argument(
         "--input",
         default=None,
         help="Existing CSV file path to plot/summarize without serial capture.",
     )
-    return parser.parse_args()
+
+    args = parser.parse_args()
+    if not args.input and not args.out_dir:
+        parser.error("--out-dir is required unless --input is provided")
+    return args
 
 
 def main() -> int:

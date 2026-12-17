@@ -1,0 +1,16 @@
+==================================================
+IMU Sensor Summary (tune_fall_backward)
+==================================================
+CSV file        : experiments/data/tuning/20261217_154219_tune_fall_backward.csv
+Device / FW     : node01 / stage4-0.4.0
+Samples         : 306 rows over 8.059 s
+Measured Rate   : 37.85 Hz
+dt_ms           : mean=26.42, median=20.00, min=2.0, max=1003.0, p95=39.00
+a_mag_g         : mean=1.0104 g, std=0.1156 g, min=0.9434 g, max=2.7274 g
+|a_mag - 1.0 g| : 0.0104 g
+g_mag_dps       : mean=6.56 dps, std=52.02 dps, max=519.54 dps
+--------------------------------------------------
+Firmware Metadata / Calibration Header:
+# EVENT type=fall_candidate state=CANDIDATE accel_peak_g=2.73 post_impact_motion_g=0.000 gyro_peak_dps=519.5 detail=impact_threshold_exceeded
+# EVENT type=fall_detected state=ALERT accel_peak_g=2.73 post_impact_motion_g=0.002 gyro_peak_dps=519.5 detail=post_impact_inactivity_confirmed
+==================================================
