@@ -1,0 +1,17 @@
+==================================================
+IMU Sensor Summary (tune_adl_shake)
+==================================================
+CSV file        : experiments/data/tuning/20261217_155135_tune_adl_shake.csv
+Device / FW     : node01 / stage4-0.4.0
+Samples         : 3 rows over 4.301 s
+Measured Rate   : 0.47 Hz
+dt_ms           : mean=2150.50, median=2150.50, min=2150.0, max=2151.0, p95=2150.95
+a_mag_g         : mean=1.0748 g, std=0.1038 g, min=0.9999 g, max=1.2216 g
+|a_mag - 1.0 g| : 0.0748 g
+g_mag_dps       : mean=97.50 dps, std=136.69 dps, max=290.80 dps
+--------------------------------------------------
+Firmware Metadata / Calibration Header:
+# MQTT connected (ip=192.168.137.20, rssi=-37 dBm)
+# MQTT connected (ip=192.168.137.20, rssi=-45 dBm)
+# MQTT connected (ip=192.168.137.20, rssi=-51 dBm)
+==================================================

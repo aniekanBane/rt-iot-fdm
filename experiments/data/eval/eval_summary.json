@@ -1,0 +1,930 @@
+{
+  "total_trials": 40,
+  "positives": 20,
+  "negatives": 20,
+  "confusion_matrix": {
+    "TP": 8,
+    "FP": 0,
+    "FN": 12,
+    "TN": 20
+  },
+  "metrics": {
+    "accuracy": 0.7,
+    "precision": 1.0,
+    "recall_sensitivity": 0.4,
+    "specificity": 1.0,
+    "f1_score": 0.5714
+  },
+  "per_scenario": {
+    "fall_forward": {
+      "total": 7,
+      "TP": 4,
+      "FP": 0,
+      "FN": 3,
+      "TN": 0,
+      "candidates": 6
+    },
+    "fall_backward": {
+      "total": 7,
+      "TP": 3,
+      "FP": 0,
+      "FN": 4,
+      "TN": 0,
+      "candidates": 6
+    },
+    "fall_lateral": {
+      "total": 6,
+      "TP": 1,
+      "FP": 0,
+      "FN": 5,
+      "TN": 0,
+      "candidates": 2
+    },
+    "adl_brisk_motion": {
+      "total": 5,
+      "TP": 0,
+      "FP": 0,
+      "FN": 0,
+      "TN": 5,
+      "candidates": 0
+    },
+    "adl_sit_down": {
+      "total": 5,
+      "TP": 0,
+      "FP": 0,
+      "FN": 0,
+      "TN": 5,
+      "candidates": 0
+    },
+    "adl_pickup": {
+      "total": 4,
+      "TP": 0,
+      "FP": 0,
+      "FN": 0,
+      "TN": 4,
+      "candidates": 0
+    },
+    "adl_slow_tilt": {
+      "total": 3,
+      "TP": 0,
+      "FP": 0,
+      "FN": 0,
+      "TN": 3,
+      "candidates": 0
+    },
+    "adl_desk_tap": {
+      "total": 3,
+      "TP": 0,
+      "FP": 0,
+      "FN": 0,
+      "TN": 3,
+      "candidates": 0
+    }
+  },
+  "trials": [
+    {
+      "trial_id": "T01",
+      "label": 1,
+      "scenario": "fall_forward",
+      "start_epoch": 1797522146.535,
+      "end_epoch": 1797522161.794,
+      "notes": "padded mat drop + >=3s stillness",
+      "predicted": 1,
+      "outcome": "TP",
+      "candidate_count": 1,
+      "detected_count": 1,
+      "cleared_count": 0,
+      "events": [
+        {
+          "event_id": "node01-000028",
+          "received_epoch": 1797522151.4281878,
+          "event_type": "fall_candidate",
+          "state": "CANDIDATE",
+          "accel_peak_g": 2.655941,
+          "post_impact_motion_g": 0.0,
+          "gyro_peak_dps": 63.13516,
+          "detail": "impact_threshold_exceeded"
+        },
+        {
+          "event_id": "node01-000029",
+          "received_epoch": 1797522155.728757,
+          "event_type": "fall_detected",
+          "state": "ALERT",
+          "accel_peak_g": 2.655941,
+          "post_impact_motion_g": 0.00478,
+          "gyro_peak_dps": 63.13516,
+          "detail": "post_impact_inactivity_confirmed"
+        }
+      ]
+    },
+    {
+      "trial_id": "T02",
+      "label": 1,
+      "scenario": "fall_forward",
+      "start_epoch": 1797522172.918,
+      "end_epoch": 1797522189.505,
+      "notes": "padded mat drop + >=3s stillness",
+      "predicted": 1,
+      "outcome": "TP",
+      "candidate_count": 1,
+      "detected_count": 1,
+      "cleared_count": 0,
+      "events": [
+        {
+          "event_id": "node01-000031",
+          "received_epoch": 1797522178.1448388,
+          "event_type": "fall_candidate",
+          "state": "CANDIDATE",
+          "accel_peak_g": 2.452667,
+          "post_impact_motion_g": 0.0,
+          "gyro_peak_dps": 104.3873,
+          "detail": "impact_threshold_exceeded"
+        },
+        {
+          "event_id": "node01-000032",
+          "received_epoch": 1797522180.914967,
+          "event_type": "fall_detected",
+          "state": "ALERT",
+          "accel_peak_g": 2.452667,
+          "post_impact_motion_g": 0.031716,
+          "gyro_peak_dps": 104.3873,
+          "detail": "post_impact_inactivity_confirmed"
+        }
+      ]
+    },
+    {
+      "trial_id": "T03",
+      "label": 1,
+      "scenario": "fall_forward",
+      "start_epoch": 1797522198.077,
+      "end_epoch": 1797522213.824,
+      "notes": "padded mat drop + >=3s stillness",
+      "predicted": 1,
+      "outcome": "TP",
+      "candidate_count": 1,
+      "detected_count": 1,
+      "cleared_count": 0,
+      "events": [
+        {
+          "event_id": "node01-000034",
+          "received_epoch": 1797522203.0316951,
+          "event_type": "fall_candidate",
+          "state": "CANDIDATE",
+          "accel_peak_g": 2.393685,
+          "post_impact_motion_g": 0.0,
+          "gyro_peak_dps": 213.5072,
+          "detail": "impact_threshold_exceeded"
+        },
+        {
+          "event_id": "node01-000035",
+          "received_epoch": 1797522206.1011882,
+          "event_type": "fall_detected",
+          "state": "ALERT",
+          "accel_peak_g": 2.393685,
+          "post_impact_motion_g": 0.019766,
+          "gyro_peak_dps": 213.5072,
+          "detail": "post_impact_inactivity_confirmed"
+        }
+      ]
+    },
+    {
+      "trial_id": "T04",
+      "label": 1,
+      "scenario": "fall_forward",
+      "start_epoch": 1797522227.033,
+      "end_epoch": 1797522242.226,
+      "notes": "padded mat drop + >=3s stillness",
+      "predicted": 0,
+      "outcome": "FN",
+      "candidate_count": 1,
+      "detected_count": 0,
+      "cleared_count": 1,
+      "events": [
+        {
+          "event_id": "node01-000037",
+          "received_epoch": 1797522231.8041248,
+          "event_type": "fall_candidate",
+          "state": "CANDIDATE",
+          "accel_peak_g": 2.425978,
+          "post_impact_motion_g": 0.0,
+          "gyro_peak_dps": 129.8482,
+          "detail": "impact_threshold_exceeded"
+        },
+        {
+          "event_id": "node01-000038",
+          "received_epoch": 1797522232.834335,
+          "event_type": "fall_cleared",
+          "state": "NORMAL",
+          "accel_peak_g": 2.425978,
+          "post_impact_motion_g": 0.160579,
+          "gyro_peak_dps": 149.1024,
+          "detail": "post_impact_motion_resumed"
+        }
+      ]
+    },
+    {
+      "trial_id": "T05",
+      "label": 1,
+      "scenario": "fall_forward",
+      "start_epoch": 1797522252.412,
+      "end_epoch": 1797522267.358,
+      "notes": "padded mat drop + >=3s stillness",
+      "predicted": 1,
+      "outcome": "TP",
+      "candidate_count": 1,
+      "detected_count": 1,
+      "cleared_count": 0,
+      "events": [
+        {
+          "event_id": "node01-000039",
+          "received_epoch": 1797522257.4042208,
+          "event_type": "fall_candidate",
+          "state": "CANDIDATE",
+          "accel_peak_g": 2.269148,
+          "post_impact_motion_g": 0.0,
+          "gyro_peak_dps": 252.7123,
+          "detail": "impact_threshold_exceeded"
+        },
+        {
+          "event_id": "node01-000040",
+          "received_epoch": 1797522261.7061582,
+          "event_type": "fall_detected",
+          "state": "ALERT",
+          "accel_peak_g": 2.269148,
+          "post_impact_motion_g": 0.007863,
+          "gyro_peak_dps": 252.7123,
+          "detail": "post_impact_inactivity_confirmed"
+        }
+      ]
+    },
+    {
+      "trial_id": "T06",
+      "label": 1,
+      "scenario": "fall_forward",
+      "start_epoch": 1797522279.098,
+      "end_epoch": 1797522297.182,
+      "notes": "padded mat drop + >=3s stillness",
+      "predicted": 0,
+      "outcome": "FN",
+      "candidate_count": 1,
+      "detected_count": 0,
+      "cleared_count": 0,
+      "events": [
+        {
+          "event_id": "node01-000042",
+          "received_epoch": 1797522284.440321,
+          "event_type": "fall_candidate",
+          "state": "CANDIDATE",
+          "accel_peak_g": 2.2517,
+          "post_impact_motion_g": 0.0,
+          "gyro_peak_dps": 333.0683,
+          "detail": "impact_threshold_exceeded"
+        }
+      ]
+    },
+    {
+      "trial_id": "T07",
+      "label": 1,
+      "scenario": "fall_forward",
+      "start_epoch": 1797522308.347,
+      "end_epoch": 1797522323.992,
+      "notes": "padded mat drop + >=3s stillness",
+      "predicted": 0,
+      "outcome": "FN",
+      "candidate_count": 0,
+      "detected_count": 0,
+      "cleared_count": 0,
+      "events": []
+    },
+    {
+      "trial_id": "T08",
+      "label": 1,
+      "scenario": "fall_backward",
+      "start_epoch": 1797522336.371,
+      "end_epoch": 1797522350.004,
+      "notes": "padded mat drop + >=3s stillness",
+      "predicted": 1,
+      "outcome": "TP",
+      "candidate_count": 1,
+      "detected_count": 1,
+      "cleared_count": 0,
+      "events": [
+        {
+          "event_id": "node01-000043",
+          "received_epoch": 1797522340.047884,
+          "event_type": "fall_candidate",
+          "state": "CANDIDATE",
+          "accel_peak_g": 2.614423,
+          "post_impact_motion_g": 0.0,
+          "gyro_peak_dps": 146.6214,
+          "detail": "impact_threshold_exceeded"
+        },
+        {
+          "event_id": "node01-000044",
+          "received_epoch": 1797522342.8162282,
+          "event_type": "fall_detected",
+          "state": "ALERT",
+          "accel_peak_g": 2.614423,
+          "post_impact_motion_g": 0.044936,
+          "gyro_peak_dps": 146.6214,
+          "detail": "post_impact_inactivity_confirmed"
+        }
+      ]
+    },
+    {
+      "trial_id": "T09",
+      "label": 1,
+      "scenario": "fall_backward",
+      "start_epoch": 1797522360.058,
+      "end_epoch": 1797522375.606,
+      "notes": "padded mat drop + >=3s stillness",
+      "predicted": 1,
+      "outcome": "TP",
+      "candidate_count": 1,
+      "detected_count": 1,
+      "cleared_count": 0,
+      "events": [
+        {
+          "event_id": "node01-000046",
+          "received_epoch": 1797522364.64138,
+          "event_type": "fall_candidate",
+          "state": "CANDIDATE",
+          "accel_peak_g": 2.230396,
+          "post_impact_motion_g": 0.0,
+          "gyro_peak_dps": 295.2424,
+          "detail": "impact_threshold_exceeded"
+        },
+        {
+          "event_id": "node01-000047",
+          "received_epoch": 1797522367.385825,
+          "event_type": "fall_detected",
+          "state": "ALERT",
+          "accel_peak_g": 2.230396,
+          "post_impact_motion_g": 0.026184,
+          "gyro_peak_dps": 295.2424,
+          "detail": "post_impact_inactivity_confirmed"
+        }
+      ]
+    },
+    {
+      "trial_id": "T10",
+      "label": 1,
+      "scenario": "fall_backward",
+      "start_epoch": 1797522388.868,
+      "end_epoch": 1797522405.623,
+      "notes": "padded mat drop + >=3s stillness",
+      "predicted": 0,
+      "outcome": "FN",
+      "candidate_count": 0,
+      "detected_count": 0,
+      "cleared_count": 0,
+      "events": []
+    },
+    {
+      "trial_id": "T11",
+      "label": 1,
+      "scenario": "fall_backward",
+      "start_epoch": 1797522412.578,
+      "end_epoch": 1797522428.787,
+      "notes": "padded mat drop + >=3s stillness",
+      "predicted": 1,
+      "outcome": "TP",
+      "candidate_count": 1,
+      "detected_count": 1,
+      "cleared_count": 0,
+      "events": [
+        {
+          "event_id": "node01-000048",
+          "received_epoch": 1797522417.766127,
+          "event_type": "fall_candidate",
+          "state": "CANDIDATE",
+          "accel_peak_g": 2.308564,
+          "post_impact_motion_g": 0.0,
+          "gyro_peak_dps": 309.0213,
+          "detail": "impact_threshold_exceeded"
+        },
+        {
+          "event_id": "node01-000049",
+          "received_epoch": 1797522420.080095,
+          "event_type": "fall_detected",
+          "state": "ALERT",
+          "accel_peak_g": 2.308564,
+          "post_impact_motion_g": 0.011248,
+          "gyro_peak_dps": 309.0213,
+          "detail": "post_impact_inactivity_confirmed"
+        }
+      ]
+    },
+    {
+      "trial_id": "T12",
+      "label": 1,
+      "scenario": "fall_backward",
+      "start_epoch": 1797522442.674,
+      "end_epoch": 1797522460.535,
+      "notes": "padded mat drop + >=3s stillness",
+      "predicted": 0,
+      "outcome": "FN",
+      "candidate_count": 1,
+      "detected_count": 0,
+      "cleared_count": 1,
+      "events": [
+        {
+          "event_id": "node01-000051",
+          "received_epoch": 1797522447.870409,
+          "event_type": "fall_candidate",
+          "state": "CANDIDATE",
+          "accel_peak_g": 2.256096,
+          "post_impact_motion_g": 0.0,
+          "gyro_peak_dps": 316.8701,
+          "detail": "impact_threshold_exceeded"
+        },
+        {
+          "event_id": "node01-000052",
+          "received_epoch": 1797522450.639508,
+          "event_type": "fall_cleared",
+          "state": "NORMAL",
+          "accel_peak_g": 2.256096,
+          "post_impact_motion_g": 0.017074,
+          "gyro_peak_dps": 316.8701,
+          "detail": "post_impact_motion_resumed"
+        }
+      ]
+    },
+    {
+      "trial_id": "T13",
+      "label": 1,
+      "scenario": "fall_backward",
+      "start_epoch": 1797522472.418,
+      "end_epoch": 1797522488.268,
+      "notes": "padded mat drop + >=3s stillness",
+      "predicted": 0,
+      "outcome": "FN",
+      "candidate_count": 1,
+      "detected_count": 0,
+      "cleared_count": 0,
+      "events": [
+        {
+          "event_id": "node01-000053",
+          "received_epoch": 1797522477.364168,
+          "event_type": "fall_candidate",
+          "state": "CANDIDATE",
+          "accel_peak_g": 2.739866,
+          "post_impact_motion_g": 0.0,
+          "gyro_peak_dps": 324.5384,
+          "detail": "impact_threshold_exceeded"
+        }
+      ]
+    },
+    {
+      "trial_id": "T14",
+      "label": 1,
+      "scenario": "fall_backward",
+      "start_epoch": 1797522503.768,
+      "end_epoch": 1797522522.626,
+      "notes": "padded mat drop + >=3s stillness",
+      "predicted": 0,
+      "outcome": "FN",
+      "candidate_count": 1,
+      "detected_count": 0,
+      "cleared_count": 1,
+      "events": [
+        {
+          "event_id": "node01-000055",
+          "received_epoch": 1797522509.9229162,
+          "event_type": "fall_candidate",
+          "state": "CANDIDATE",
+          "accel_peak_g": 2.266508,
+          "post_impact_motion_g": 0.0,
+          "gyro_peak_dps": 409.3019,
+          "detail": "impact_threshold_exceeded"
+        },
+        {
+          "event_id": "node01-000056",
+          "received_epoch": 1797522511.277718,
+          "event_type": "fall_cleared",
+          "state": "NORMAL",
+          "accel_peak_g": 2.266508,
+          "post_impact_motion_g": 0.025054,
+          "gyro_peak_dps": 409.3019,
+          "detail": "post_impact_motion_resumed"
+        }
+      ]
+    },
+    {
+      "trial_id": "T15",
+      "label": 1,
+      "scenario": "fall_lateral",
+      "start_epoch": 1797522554.981,
+      "end_epoch": 1797522574.458,
+      "notes": "padded mat drop + >=3s stillness",
+      "predicted": 1,
+      "outcome": "TP",
+      "candidate_count": 1,
+      "detected_count": 1,
+      "cleared_count": 1,
+      "events": [
+        {
+          "event_id": "node01-000057",
+          "received_epoch": 1797522560.307174,
+          "event_type": "fall_candidate",
+          "state": "CANDIDATE",
+          "accel_peak_g": 2.67053,
+          "post_impact_motion_g": 0.0,
+          "gyro_peak_dps": 316.6902,
+          "detail": "impact_threshold_exceeded"
+        },
+        {
+          "event_id": "node01-000058",
+          "received_epoch": 1797522563.371758,
+          "event_type": "fall_detected",
+          "state": "ALERT",
+          "accel_peak_g": 2.67053,
+          "post_impact_motion_g": 0.019893,
+          "gyro_peak_dps": 316.6902,
+          "detail": "post_impact_inactivity_confirmed"
+        },
+        {
+          "event_id": "node01-000059",
+          "received_epoch": 1797522572.905673,
+          "event_type": "fall_cleared",
+          "state": "NORMAL",
+          "accel_peak_g": 2.67053,
+          "post_impact_motion_g": 0.019893,
+          "gyro_peak_dps": 316.6902,
+          "detail": "cooldown_expired"
+        }
+      ]
+    },
+    {
+      "trial_id": "T16",
+      "label": 1,
+      "scenario": "fall_lateral",
+      "start_epoch": 1797522586.872,
+      "end_epoch": 1797522600.758,
+      "notes": "padded mat drop + >=3s stillness",
+      "predicted": 0,
+      "outcome": "FN",
+      "candidate_count": 1,
+      "detected_count": 0,
+      "cleared_count": 1,
+      "events": [
+        {
+          "event_id": "node01-000060",
+          "received_epoch": 1797522590.4568498,
+          "event_type": "fall_candidate",
+          "state": "CANDIDATE",
+          "accel_peak_g": 3.623223,
+          "post_impact_motion_g": 0.0,
+          "gyro_peak_dps": 471.7714,
+          "detail": "impact_threshold_exceeded"
+        },
+        {
+          "event_id": "node01-000061",
+          "received_epoch": 1797522591.6410758,
+          "event_type": "fall_cleared",
+          "state": "NORMAL",
+          "accel_peak_g": 4.869374,
+          "post_impact_motion_g": 0.770777,
+          "gyro_peak_dps": 648.8261,
+          "detail": "post_impact_motion_resumed"
+        }
+      ]
+    },
+    {
+      "trial_id": "T17",
+      "label": 1,
+      "scenario": "fall_lateral",
+      "start_epoch": 1797522621.664,
+      "end_epoch": 1797522637.315,
+      "notes": "padded mat drop + >=3s stillness",
+      "predicted": 0,
+      "outcome": "FN",
+      "candidate_count": 0,
+      "detected_count": 0,
+      "cleared_count": 0,
+      "events": []
+    },
+    {
+      "trial_id": "T18",
+      "label": 1,
+      "scenario": "fall_lateral",
+      "start_epoch": 1797522650.032,
+      "end_epoch": 1797522668.561,
+      "notes": "padded mat drop + >=3s stillness",
+      "predicted": 0,
+      "outcome": "FN",
+      "candidate_count": 0,
+      "detected_count": 0,
+      "cleared_count": 0,
+      "events": []
+    },
+    {
+      "trial_id": "T19",
+      "label": 1,
+      "scenario": "fall_lateral",
+      "start_epoch": 1797522684.689,
+      "end_epoch": 1797522703.492,
+      "notes": "padded mat drop + >=3s stillness",
+      "predicted": 0,
+      "outcome": "FN",
+      "candidate_count": 0,
+      "detected_count": 0,
+      "cleared_count": 0,
+      "events": []
+    },
+    {
+      "trial_id": "T20",
+      "label": 1,
+      "scenario": "fall_lateral",
+      "start_epoch": 1797522719.76,
+      "end_epoch": 1797522737.897,
+      "notes": "padded mat drop + >=3s stillness",
+      "predicted": 0,
+      "outcome": "FN",
+      "candidate_count": 0,
+      "detected_count": 0,
+      "cleared_count": 0,
+      "events": []
+    },
+    {
+      "trial_id": "T21",
+      "label": 0,
+      "scenario": "adl_brisk_motion",
+      "start_epoch": 1797522761.467,
+      "end_epoch": 1797522770.916,
+      "notes": "brisk shake/walk 4-5s",
+      "predicted": 0,
+      "outcome": "TN",
+      "candidate_count": 0,
+      "detected_count": 0,
+      "cleared_count": 0,
+      "events": []
+    },
+    {
+      "trial_id": "T22",
+      "label": 0,
+      "scenario": "adl_brisk_motion",
+      "start_epoch": 1797522792.198,
+      "end_epoch": 1797522802.059,
+      "notes": "brisk shake/walk 4-5s",
+      "predicted": 0,
+      "outcome": "TN",
+      "candidate_count": 0,
+      "detected_count": 0,
+      "cleared_count": 0,
+      "events": []
+    },
+    {
+      "trial_id": "T23",
+      "label": 0,
+      "scenario": "adl_brisk_motion",
+      "start_epoch": 1797522821.455,
+      "end_epoch": 1797522832.127,
+      "notes": "brisk shake/walk 4-5s",
+      "predicted": 0,
+      "outcome": "TN",
+      "candidate_count": 0,
+      "detected_count": 0,
+      "cleared_count": 0,
+      "events": []
+    },
+    {
+      "trial_id": "T24",
+      "label": 0,
+      "scenario": "adl_brisk_motion",
+      "start_epoch": 1797522846.889,
+      "end_epoch": 1797522858.247,
+      "notes": "brisk shake/walk 4-5s",
+      "predicted": 0,
+      "outcome": "TN",
+      "candidate_count": 0,
+      "detected_count": 0,
+      "cleared_count": 0,
+      "events": []
+    },
+    {
+      "trial_id": "T25",
+      "label": 0,
+      "scenario": "adl_brisk_motion",
+      "start_epoch": 1797522870.25,
+      "end_epoch": 1797522881.061,
+      "notes": "brisk shake/walk 4-5s",
+      "predicted": 0,
+      "outcome": "TN",
+      "candidate_count": 0,
+      "detected_count": 0,
+      "cleared_count": 0,
+      "events": []
+    },
+    {
+      "trial_id": "T26",
+      "label": 0,
+      "scenario": "adl_sit_down",
+      "start_epoch": 1797522914.114,
+      "end_epoch": 1797522918.759,
+      "notes": "rapid sit-down",
+      "predicted": 0,
+      "outcome": "TN",
+      "candidate_count": 0,
+      "detected_count": 0,
+      "cleared_count": 0,
+      "events": []
+    },
+    {
+      "trial_id": "T27",
+      "label": 0,
+      "scenario": "adl_sit_down",
+      "start_epoch": 1797522929.966,
+      "end_epoch": 1797522934.714,
+      "notes": "rapid sit-down",
+      "predicted": 0,
+      "outcome": "TN",
+      "candidate_count": 0,
+      "detected_count": 0,
+      "cleared_count": 0,
+      "events": []
+    },
+    {
+      "trial_id": "T28",
+      "label": 0,
+      "scenario": "adl_sit_down",
+      "start_epoch": 1797522949.842,
+      "end_epoch": 1797522954.883,
+      "notes": "rapid sit-down",
+      "predicted": 0,
+      "outcome": "TN",
+      "candidate_count": 0,
+      "detected_count": 0,
+      "cleared_count": 0,
+      "events": []
+    },
+    {
+      "trial_id": "T29",
+      "label": 0,
+      "scenario": "adl_sit_down",
+      "start_epoch": 1797522972.531,
+      "end_epoch": 1797522978.236,
+      "notes": "rapid sit-down",
+      "predicted": 0,
+      "outcome": "TN",
+      "candidate_count": 0,
+      "detected_count": 0,
+      "cleared_count": 0,
+      "events": []
+    },
+    {
+      "trial_id": "T30",
+      "label": 0,
+      "scenario": "adl_sit_down",
+      "start_epoch": 1797522996.062,
+      "end_epoch": 1797523001.492,
+      "notes": "rapid sit-down",
+      "predicted": 0,
+      "outcome": "TN",
+      "candidate_count": 0,
+      "detected_count": 0,
+      "cleared_count": 0,
+      "events": []
+    },
+    {
+      "trial_id": "T31",
+      "label": 0,
+      "scenario": "adl_pickup",
+      "start_epoch": 1797523017.14,
+      "end_epoch": 1797523020.706,
+      "notes": "bend/pick-up motion",
+      "predicted": 0,
+      "outcome": "TN",
+      "candidate_count": 0,
+      "detected_count": 0,
+      "cleared_count": 0,
+      "events": []
+    },
+    {
+      "trial_id": "T32",
+      "label": 0,
+      "scenario": "adl_pickup",
+      "start_epoch": 1797523047.366,
+      "end_epoch": 1797523051.887,
+      "notes": "bend/pick-up motion",
+      "predicted": 0,
+      "outcome": "TN",
+      "candidate_count": 0,
+      "detected_count": 0,
+      "cleared_count": 0,
+      "events": []
+    },
+    {
+      "trial_id": "T33",
+      "label": 0,
+      "scenario": "adl_pickup",
+      "start_epoch": 1797523086.597,
+      "end_epoch": 1797523092.692,
+      "notes": "bend/pick-up motion",
+      "predicted": 0,
+      "outcome": "TN",
+      "candidate_count": 0,
+      "detected_count": 0,
+      "cleared_count": 0,
+      "events": []
+    },
+    {
+      "trial_id": "T34",
+      "label": 0,
+      "scenario": "adl_pickup",
+      "start_epoch": 1797523115.29,
+      "end_epoch": 1797523122.268,
+      "notes": "bend/pick-up motion",
+      "predicted": 0,
+      "outcome": "TN",
+      "candidate_count": 0,
+      "detected_count": 0,
+      "cleared_count": 0,
+      "events": []
+    },
+    {
+      "trial_id": "T35",
+      "label": 0,
+      "scenario": "adl_slow_tilt",
+      "start_epoch": 1797523138.14,
+      "end_epoch": 1797523140.997,
+      "notes": "slow 90-deg orientation change",
+      "predicted": 0,
+      "outcome": "TN",
+      "candidate_count": 0,
+      "detected_count": 0,
+      "cleared_count": 0,
+      "events": []
+    },
+    {
+      "trial_id": "T36",
+      "label": 0,
+      "scenario": "adl_slow_tilt",
+      "start_epoch": 1797523170.138,
+      "end_epoch": 1797523172.669,
+      "notes": "slow 90-deg orientation change",
+      "predicted": 0,
+      "outcome": "TN",
+      "candidate_count": 0,
+      "detected_count": 0,
+      "cleared_count": 0,
+      "events": []
+    },
+    {
+      "trial_id": "T37",
+      "label": 0,
+      "scenario": "adl_slow_tilt",
+      "start_epoch": 1797523191.645,
+      "end_epoch": 1797523195.367,
+      "notes": "slow 90-deg orientation change",
+      "predicted": 0,
+      "outcome": "TN",
+      "candidate_count": 0,
+      "detected_count": 0,
+      "cleared_count": 0,
+      "events": []
+    },
+    {
+      "trial_id": "T38",
+      "label": 0,
+      "scenario": "adl_desk_tap",
+      "start_epoch": 1797523219.878,
+      "end_epoch": 1797523224.184,
+      "notes": "sharp tap + small motion",
+      "predicted": 0,
+      "outcome": "TN",
+      "candidate_count": 0,
+      "detected_count": 0,
+      "cleared_count": 0,
+      "events": []
+    },
+    {
+      "trial_id": "T39",
+      "label": 0,
+      "scenario": "adl_desk_tap",
+      "start_epoch": 1797523250.736,
+      "end_epoch": 1797523255.059,
+      "notes": "sharp tap + small motion",
+      "predicted": 0,
+      "outcome": "TN",
+      "candidate_count": 0,
+      "detected_count": 0,
+      "cleared_count": 0,
+      "events": []
+    },
+    {
+      "trial_id": "T40",
+      "label": 0,
+      "scenario": "adl_desk_tap",
+      "start_epoch": 1797523276.011,
+      "end_epoch": 1797523279.896,
+      "notes": "sharp tap + small motion",
+      "predicted": 0,
+      "outcome": "TN",
+      "candidate_count": 0,
+      "detected_count": 0,
+      "cleared_count": 0,
+      "events": []
+    }
+  ]
+}

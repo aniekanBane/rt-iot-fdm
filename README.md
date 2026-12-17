@@ -17,7 +17,7 @@ An 3-tier IoT fall-detection prototype (*not* a certified medical or emergency a
 | **Stage 3** | Topic/JSON schema spec, ESP32-S3 Wi-Fi & non-blocking MQTT client (`QoS 0` telemetry, `QoS 1` events, LWT status) | **Completed** |
 | **Stage 4** | Edge temporal 4-state fall-detection state machine (`NORMAL → CANDIDATE → VERIFY → ALERT`) + cooldown | **Completed** |
 | **Stage 5** | Decoupled Python MQTT ingestion worker (`paho-mqtt` 2.x), deduplicated SQLite/CSV storage, Streamlit/Plotly dashboard | **Completed** |
-| **Stage 6** | Controlled fixture trials (separate tuning & held-out evaluation sets), confusion matrix, latency & resilience tests, final report | Next |
+| **Stage 6** | Controlled fixture trials (separate tuning & held-out evaluation sets), confusion matrix, latency & resilience tests, final report | **Completed** |
 
 ---
 
@@ -78,16 +78,21 @@ real-time-iot-fall-detection-and-monitoring/
 │   ├── i2c_scanner/
 │   │   └── i2c_scanner.ino         # I2C address + MPU6050 WHO_AM_I scanner
 │   └── fall_monitor/
-│       ├── config.h                # Device ID, GPIO 4/5, timing, cal, MQTT & Stage 4 FSM constants
-│       ├── fall_detector.h / .cpp  # Stage 4 temporal 4-state FSM (NORMAL->CANDIDATE->VERIFY->ALERT)
+│       ├── config.h                # Device ID, GPIO 4/5, timing, cal, MQTT & FSM constants
+│       ├── fall_detector.h / .cpp  # Temporal 4-state FSM (NORMAL->CANDIDATE->VERIFY->ALERT)
 │       ├── fall_monitor.ino        # 50 Hz IMU, FSM, 5 Hz OLED, 10 Hz MQTT telemetry & CSV
 │       ├── imu.h / imu.cpp         # +/-8g, +/-500dps, 21Hz DLPF, resting gravity-preserving cal
 │       ├── mqtt_client.h / .cpp    # Non-blocking Wi-Fi + MQTT (QoS 0/1, LWT, backoff)
 │       ├── oled.h / oled.cpp       # 128x64 SSD1306 UI (periphBegin=false to keep GPIO 4/5)
 │       └── secrets.h.example       # Template for secrets.h (Wi-Fi + MQTT)
 ├── experiments/
-│   ├── capture_and_plot_stage1.py  # Serial capture (dtr=True, rts=False), summary, 3-panel plot
+│   ├── capture_and_plot.py         # Serial capture (dtr=True, rts=False), summary, 3-panel plot
+│   ├── config.py                   # Shared data/manifest path constants
+│   ├── evaluate.py                 # Held-out confusion matrix & per-scenario evaluator
+│   ├── protocol.md                 # Controlled fixture trial protocol
+│   ├── test_resilience.py          # Latency, LWT, broker-restart & QoS 1 dedup checks
 │   ├── requirements.txt            # pyserial, numpy, pandas, matplotlib
+│   ├── data/                       # Tuning & held-out evaluation CSVs, summaries & plots
 │   └── stage1_data/                # Verified rest, tilt, and motion CSVs, summaries, and PNG plots
 └── specs/
     ├── bom.md                      # Hardware & software bill of materials
@@ -110,7 +115,7 @@ arduino-cli compile --upload -p <com-port> \
   --fqbn esp32:esp32:esp32s3:CDCOnBoot=cdc --warnings all \
   firmware/i2c_scanner
 
-# Compile & upload Stage 1 offline monitor
+# Compile & upload I2C offline monitor
 arduino-cli compile --upload -p <com-port> \
   --fqbn esp32:esp32:esp32s3:CDCOnBoot=cdc --warnings all \
   firmware/fall_monitor
@@ -137,16 +142,16 @@ Capture and plot trials *(close Arduino IDE Serial Monitor before capturing)*:
 
 ```bash
 # Flat resting baseline + recalibration header
-./experiments/capture_and_plot_stage1.py --label rest --duration 8 --recalibrate
+./experiments/capture_and_plot.py --label rest --duration 8 --recalibrate
 
 # Slow orientation / tilt test (no recalibration)
-./experiments/capture_and_plot_stage1.py --label tilt --duration 10
+./experiments/capture_and_plot.py --label tilt --duration 10
 
 # Dynamic motion / shake test (no recalibration)
-./experiments/capture_and_plot_stage1.py --label motion --duration 10
+./experiments/capture_and_plot.py --label motion --duration 10
 
 # Re-plot an existing CSV offline
-./experiments/capture_and_plot_stage1.py --input experiments/stage1_data/20261204_225533_rest.csv --label rest
+./experiments/capture_and_plot.py --input experiments/stage1_data/20261204_225533_rest.csv --label rest
 ```
 
 ### 3. Measured Verification Data
@@ -160,7 +165,7 @@ Capture and plot trials *(close Arduino IDE Serial Monitor before capturing)*:
 **Key takeaways:**
 
 - Calibration removed a `+0.2298 g` factory offset on `+Z` (`raw_rest_mean_g`: `ax=0.0356`, `ay=0.0019`, `az=1.2298 g`, `raw_mag=1.2304 g`), bringing verified resting `a_mag_g` to `0.9999 ± 0.0018 g`.
-- Dynamic hand motion reached `3.2028 g` and `408.53 °/s` without saturating `±8 g` / `±500 °/s`, confirming both adequate sensor headroom and why a naive `2.5 g` threshold needs the Stage 4 temporal verifier.
+- Dynamic hand motion reached `3.2028 g` and `408.53 °/s` without saturating `±8 g` / `±500 °/s`, confirming both adequate sensor headroom and why a naive `2.5 g` threshold needs the temporal verifier.
 
 ---
 
@@ -169,7 +174,7 @@ Capture and plot trials *(close Arduino IDE Serial Monitor before capturing)*:
 [.github/workflows/ci.yml](.github/workflows/ci.yml) runs on pushes to `main` and pull requests targeting `main` or `dev`:
 
 - **`firmware-check`:** Cross-compiles `firmware/fall_monitor` for `esp32:esp32:esp32s3:CDCOnBoot=cdc` with `--warnings all` (no physical board needed).
-- **`python-check`:** Installs `experiments/requirements.txt`, checks syntax/`--help`, and runs `capture_and_plot_stage1.py --input` against a synthetic CSV to verify summary + PNG generation.
+- **`python-check`:** Installs `experiments/requirements.txt`, checks syntax/`--help`, and runs `capture_and_plot.py --input` against a synthetic CSV to verify summary + PNG generation.
 - **`broker-check`:** Validates `docker-compose.yml` and broker shell scripts, starts Mosquitto with ephemeral CI credentials, and runs [`broker/verify_broker.sh`](broker/verify_broker.sh).
 - **`dashboard-check`:** Installs `dashboard/requirements.txt`, checks `dashboard/app.py` syntax and worker/simulator `--help`, and runs `pytest -v dashboard/test_dashboard.py`.
 
@@ -278,9 +283,16 @@ pytest -v dashboard/test_dashboard.py
 
 Implemented in [`firmware/fall_monitor/fall_detector.h`](firmware/fall_monitor/fall_detector.h) and [`firmware/fall_monitor/fall_detector.cpp`](firmware/fall_monitor/fall_detector.cpp) (`algorithm_version: "stage4-fsm-v1"`, `fw_version: "stage4-0.4.0"`), running locally on every `50 Hz` IMU sample regardless of Wi-Fi/MQTT connectivity:
 
-1. **`NORMAL → CANDIDATE`**: Triggers when `a_mag_g >= 2.50 g` (`FALL_IMPACT_ACCEL_G`) and emits `fall_candidate` (`detail: "impact_threshold_exceeded"`).
+1. **`NORMAL → CANDIDATE`**: Triggers when `a_mag_g >= 2.20 g` (`FALL_IMPACT_ACCEL_G`) and emits `fall_candidate` (`detail: "impact_threshold_exceeded"`).
 2. **`CANDIDATE → VERIFY`**: Captures peak `accel_peak_g` and `gyro_peak_dps` across a `400 ms` (`CANDIDATE_WINDOW_MS`) impact window before entering post-impact verification.
 3. **`VERIFY → ALERT` / `NORMAL`**: Evaluates post-impact inactivity over `1800 ms` (`VERIFY_WINDOW_MS`):
    - Rejects back to `NORMAL` (`fall_cleared`, `"post_impact_motion_resumed"`) if `5` consecutive samples (`100 ms`) exceed `|a_mag_g - 1.0| > 0.35 g` or `g_mag_dps > 45.0 °/s`, or if the window mean `|a_mag_g - 1.0| > 0.15 g` (`"post_impact_motion_exceeded"`).
    - Otherwise confirms `ALERT` and emits `fall_detected` (`"post_impact_inactivity_confirmed"`).
 4. **`ALERT` Cooldown**: Displays an inverted `FALL ALERT` banner with the impact peak on the OLED, holds `ALERT` for `10000 ms` (`ALERT_COOLDOWN_MS`), and then clears to `NORMAL` (`fall_cleared`, `"cooldown_expired"`). Serial command `r` manually resets an active alert (`"manual_reset"`).
+
+---
+
+## Evaluation & Final Report
+
+- **Protocol & Scripts:** [`experiments/protocol.md`](experiments/protocol.md), [`evaluate.py`](experiments/evaluate.py), and [`test_resilience.py`](experiments/test_resilience.py).
+- **Final Report:** [`docs/report.md`](docs/report.md) summarizes the `N = 40` held-out confusion matrix (`TP=8, FP=0, FN=12, TN=20`, `Precision=100.0%`, `Recall=40.0%`, `Specificity=100.0%`, `F1=57.14%`), latency (`median +104.5 ms` MQTT/worker delta), and resilience tests (`dedup` PASS, `broker-restart` PASS in `17.69 s`, `PicoMQTT` LWT limitation documented).
